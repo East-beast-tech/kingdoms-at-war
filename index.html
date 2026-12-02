@@ -6,16 +6,16 @@
     <title>Kingdoms at War</title>
     <style>
         :root {
-            --bg-dark: #090d12;
-            --bg-panel: #141b24;
-            --bg-card: #1c2633;
-            --border-gold: #c29b38;
-            --border-subtle: #2d3b4e;
-            --text-light: #e6edf3;
+            --bg-dark: #070a0e;
+            --bg-panel: #111720;
+            --bg-card: #1a2330;
+            --border-gold: #d4af37;
+            --border-subtle: #2a3a50;
+            --text-light: #f0f6fc;
             --text-muted: #8b949e;
-            --accent-gold: #f0b429;
-            --accent-red: #da3633;
-            --accent-blue: #238636;
+            --accent-gold: #f1e05a;
+            --accent-red: #f85149;
+            --accent-blue: #58a6ff;
             --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
@@ -42,7 +42,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: linear-gradient(rgba(9, 13, 18, 0.85), rgba(9, 13, 18, 0.95)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
+            background: linear-gradient(rgba(7, 10, 14, 0.9), rgba(7, 10, 14, 0.95)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -55,67 +55,68 @@
             background: var(--bg-panel);
             border: 2px solid var(--border-gold);
             border-radius: 12px;
-            padding: 25px;
-            width: 440px;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+            padding: 30px;
+            width: 450px;
+            box-shadow: 0 16px 50px rgba(0,0,0,0.9);
             text-align: center;
         }
 
         .lobby-card h1 {
-            color: var(--accent-gold);
-            font-size: 1.6rem;
-            letter-spacing: 2px;
+            color: var(--border-gold);
+            font-size: 1.8rem;
+            letter-spacing: 3px;
             margin-bottom: 5px;
+            text-transform: uppercase;
         }
 
         .lobby-card p {
             color: var(--text-muted);
-            font-size: 0.8rem;
-            margin-bottom: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 25px;
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 18px;
             text-align: left;
         }
 
         .form-group label {
             display: block;
             font-size: 0.75rem;
-            color: var(--accent-gold);
-            margin-bottom: 5px;
+            color: var(--border-gold);
+            margin-bottom: 6px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .form-control {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             color: var(--text-light);
             border-radius: 6px;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
         }
 
         .form-control:focus {
-            border-color: var(--accent-gold);
+            border-color: var(--border-gold);
             outline: none;
         }
 
         .btn-gold {
-            background: linear-gradient(135deg, #f0b429, #c29b38);
+            background: linear-gradient(135deg, #d4af37, #aa820a);
             color: #000;
             border: none;
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             font-weight: bold;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 0.95rem;
+            font-size: 1rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 10px;
+            letter-spacing: 2px;
+            margin-top: 15px;
             transition: opacity 0.2s;
         }
 
@@ -123,19 +124,19 @@
             opacity: 0.9;
         }
 
-        /* GAME INTERFACE */
+        /* GAME HEADER */
         header {
             background-color: var(--bg-panel);
             border-bottom: 2px solid var(--border-gold);
-            padding: 10px 20px;
+            padding: 12px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .header-title h2 {
-            font-size: 1.1rem;
-            color: var(--accent-gold);
+            font-size: 1.15rem;
+            color: var(--border-gold);
             letter-spacing: 1px;
         }
 
@@ -148,7 +149,7 @@
             display: flex;
             gap: 15px;
             background: var(--bg-card);
-            padding: 6px 16px;
+            padding: 8px 18px;
             border-radius: 6px;
             border: 1px solid var(--border-subtle);
             font-size: 0.85rem;
@@ -160,6 +161,7 @@
             gap: 6px;
         }
 
+        /* LAYOUT */
         .main-layout {
             display: flex;
             flex: 1;
@@ -167,7 +169,7 @@
         }
 
         sidebar {
-            width: 220px;
+            width: 230px;
             background-color: var(--bg-panel);
             border-left: 1px solid var(--border-subtle);
             display: flex;
@@ -192,9 +194,9 @@
         }
 
         .nav-btn:hover, .nav-btn.active {
-            background: rgba(240, 180, 41, 0.15);
-            border-color: var(--accent-gold);
-            color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.15);
+            border-color: var(--border-gold);
+            color: var(--border-gold);
             font-weight: bold;
         }
 
@@ -205,7 +207,7 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
-            background: radial-gradient(circle at center, #141b24 0%, #090d12 100%);
+            background: radial-gradient(circle at center, #111720 0%, #070a0e 100%);
         }
 
         .map-wrapper {
@@ -229,18 +231,19 @@
         }
 
         .map-header h3 {
-            color: var(--accent-gold);
+            color: var(--border-gold);
             font-size: 1.2rem;
+            letter-spacing: 1px;
         }
 
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #0d131b;
+            background: #0b0f17;
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
             overflow: hidden;
-            min-height: 380px;
+            min-height: 420px;
         }
 
         canvas {
@@ -268,12 +271,12 @@
         }
 
         .action-card:hover {
-            border-color: var(--accent-gold);
+            border-color: var(--border-gold);
             transform: translateY(-2px);
         }
 
         .action-card h4 {
-            color: var(--accent-gold);
+            color: var(--border-gold);
             font-size: 0.95rem;
             margin-bottom: 5px;
         }
@@ -302,7 +305,7 @@
         }
 
         .panel-box h3 {
-            color: var(--accent-gold);
+            color: var(--border-gold);
             font-size: 1.1rem;
             margin-bottom: 12px;
             border-bottom: 1px solid var(--border-subtle);
@@ -321,14 +324,18 @@
         }
 
         .btn-small {
-            background: var(--accent-gold);
+            background: var(--border-gold);
             color: #000;
             border: none;
-            padding: 8px 14px;
+            padding: 8px 16px;
             font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
             font-size: 0.85rem;
+        }
+
+        .btn-small:hover {
+            opacity: 0.9;
         }
 
         .hidden {
@@ -341,8 +348,8 @@
     <!-- LOBBY SCREEN -->
     <div id="lobby-screen">
         <div class="lobby-card">
-            <h1>KINGDOMS AT WAR</h1>
-            <p>Medieval Strategy & Diplomacy Simulator</p>
+            <h1>Kingdoms at War</h1>
+            <p>Modern-Medieval Strategic Realm Simulator</p>
             
             <div class="form-group">
                 <label>Player Name</label>
@@ -352,33 +359,20 @@
             <div class="form-group">
                 <label>Select Realm Specialty</label>
                 <select id="realm-select" class="form-control">
-                    <option value="Valoria">Valoria (Balanced Capital)</option>
-                    <option value="Ironhold">Ironhold (Military & Garrison)</option>
-                    <option value="Eldoria">Eldoria (Farming & Food)</option>
-                    <option value="Oakdale">Oakdale (Wood & Lumber)</option>
+                    <option value="Valoria">Valoria (Balanced Empire)</option>
+                    <option value="Ironhold">Ironhold (Strong Military & Armor)</option>
+                    <option value="Eldoria">Eldoria (Farming & Food Abundance)</option>
+                    <option value="Oakdale">Oakdale (Timber & Lumber Mastery)</option>
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Game Mode</label>
-                <select id="game-mode-select" class="form-control" onchange="toggleModeOptions()">
-                    <option value="bots">Singleplayer vs AI Bots</option>
-                    <option value="multiplayer">Multiplayer (Room Code)</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="bot-count-group">
                 <label>Number of AI Bot Opponents</label>
                 <select id="bot-count-select" class="form-control">
-                    <option value="2">2 AI Opponents</option>
-                    <option value="3" selected>3 AI Opponents</option>
-                    <option value="5">5 AI Opponents</option>
+                    <option value="3" selected>3 Rival Bot Territories</option>
+                    <option value="5">5 Rival Bot Territories</option>
+                    <option value="6">6 Rival Bot Territories (Full Map)</option>
                 </select>
-            </div>
-
-            <div class="form-group hidden" id="room-code-group">
-                <label>Room Code</label>
-                <input type="text" id="room-code-input" class="form-control" value="KAW-8842">
             </div>
 
             <button class="btn-gold" onclick="enterGame()">Enter Realm</button>
@@ -389,7 +383,7 @@
     <header>
         <div class="header-title">
             <h2 id="display-kingdom">KINGDOM OF VALORIA</h2>
-            <span>Ruler: <strong id="display-ruler">Lord Commander</strong> | Mode: <strong id="display-mode">AI Bots</strong></span>
+            <span>Ruler: <strong id="display-ruler">Lord Commander</strong> | Mode: <strong id="display-mode">AI Campaign</strong></span>
         </div>
         <div class="stats-bar">
             <div class="stat">🪙 <span id="stat-gold">1,450</span></div>
@@ -408,14 +402,14 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - STRATEGIC MAP</h3>
+                        <h3>THE VALE OF ASTORIA - STRATEGIC PROVINCES</h3>
                         <button class="btn-small" onclick="endTurn()">End Year (<span id="year-num">1250</span> AD)</button>
                     </div>
                     <div class="canvas-container">
-                        <canvas id="worldCanvas" width="800" height="400"></canvas>
+                        <canvas id="worldCanvas" width="900" height="450"></canvas>
                     </div>
-                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: var(--accent-gold);">
-                        Selected Territory: <strong>Ironhold</strong> - Click any territory to inspect or attack.
+                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: var(--border-gold);">
+                        Selected Territory: None - Click any region province on the map to inspect or attack.
                     </div>
                 </div>
 
@@ -443,8 +437,8 @@
             <div id="tab-overview" class="tab-pane">
                 <div class="panel-box">
                     <h3>Kingdom Administration</h3>
-                    <p style="margin-bottom: 10px;"><strong>Capital:</strong> <span id="overview-capital">Valoria</span></p>
-                    <p style="margin-bottom: 10px;"><strong>Territories Controlled:</strong> <span id="overview-territories">1</span> / <span id="total-territories-count">6</span></p>
+                    <p style="margin-bottom: 10px;"><strong>Capital Territory:</strong> <span id="overview-capital">Valoria</span></p>
+                    <p style="margin-bottom: 10px;"><strong>Provinces Controlled:</strong> <span id="overview-territories">1</span> / <span id="total-territories-count">4</span></p>
                     <p style="margin-bottom: 10px;"><strong>Active Infrastructure:</strong> Farms (<span id="count-farms">2</span>), Mills (<span id="count-mills">1</span>), Quarries (<span id="count-quarries">1</span>)</p>
                 </div>
             </div>
@@ -452,7 +446,7 @@
             <!-- MILITARY TAB -->
             <div id="tab-military" class="tab-pane">
                 <div class="panel-box">
-                    <h3>Military Barracks</h3>
+                    <h3>Military Barracks & Garrisons</h3>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Recruit infantry and knights to defend your borders and conquer rival provinces.</p>
                     <div class="build-row">
                         <div>
@@ -501,7 +495,7 @@
                 <div class="panel-box">
                     <h3>Military Campaign & Conquest</h3>
                     <p style="margin-bottom: 15px; font-size: 0.85rem; color: var(--text-muted);">Select a province on the World Map tab, then launch an invasion assault here.</p>
-                    <p id="campaign-target-info" style="font-size: 0.95rem; color: var(--accent-gold); margin-bottom: 15px;">Target: Ironhold (Garrison: 500)</p>
+                    <p id="campaign-target-info" style="font-size: 0.95rem; color: var(--border-gold); margin-bottom: 15px;">Target: None Selected</p>
                     <button class="btn-small" style="background: var(--accent-red); color: #fff; padding: 12px 20px; font-size: 0.95rem;" onclick="launchInvasion()">Launch Invasion Assault</button>
                 </div>
             </div>
@@ -530,7 +524,6 @@
         let gameState = {
             playerName: "Lord Commander",
             realm: "Valoria",
-            mode: "bots",
             gold: 1450,
             food: 920,
             wood: 600,
@@ -546,70 +539,115 @@
         let territories = [];
         let selectedTerritory = null;
 
-        function toggleModeOptions() {
-            const mode = document.getElementById('game-mode-select').value;
-            if (mode === 'bots') {
-                document.getElementById('bot-count-group').classList.remove('hidden');
-                document.getElementById('room-code-group').classList.add('hidden');
-            } else {
-                document.getElementById('bot-count-group').classList.add('hidden');
-                document.getElementById('room-code-group').classList.remove('hidden');
-            }
-        }
-
         function enterGame() {
             const name = document.getElementById('player-name-input').value.trim();
             const realm = document.getElementById('realm-select').value;
-            const mode = document.getElementById('game-mode-select').value;
 
             if (name) gameState.playerName = name;
             gameState.realm = realm;
-            gameState.mode = mode;
 
             document.getElementById('display-kingdom').innerText = `KINGDOM OF ${realm.toUpperCase()}`;
             document.getElementById('display-ruler').innerText = gameState.playerName;
-            document.getElementById('display-mode').innerText = mode === 'bots' ? 'AI Bots' : 'Multiplayer';
             document.getElementById('overview-capital').innerText = realm;
 
-            // Generate map territories based on bot selection
-            generateTerritories();
+            generatePolygonalMap();
 
             document.getElementById('lobby-screen').classList.add('hidden');
             setTimeout(drawWorldMap, 50);
         }
 
-        function generateTerritories() {
+        function generatePolygonalMap() {
+            let botCount = parseInt(document.getElementById('bot-count-select').value);
+            
+            // Define custom polygonal shape vertices for each region to look like real map territories
             territories = [
-                { id: 0, name: gameState.realm, owner: "player", x: 180, y: 190, garrison: gameState.army, color: '#f0b429' }
+                {
+                    id: 0,
+                    name: gameState.realm,
+                    owner: "player",
+                    color: "#d4af37",
+                    fill: "rgba(212, 175, 55, 0.3)",
+                    points: [{x: 100, y: 120}, {x: 240, y: 90}, {x: 280, y: 220}, {x: 150, y: 270}, {x: 90, y: 190}],
+                    labelX: 180,
+                    labelY: 180,
+                    garrison: gameState.army
+                }
             ];
 
-            let botCount = modeBotCount();
-            let botNames = ["Ironhold", "Eldoria", "Havenport", "Oakdale", "Wilderness", "Ravencrest", "Stormgarde"];
-            let coords = [
-                {x: 380, y: 130}, {x: 500, y: 260}, {x: 220, y: 310},
-                {x: 620, y: 180}, {x: 650, y: 310}, {x: 340, y: 330}, {x: 500, y: 110}
+            let botTemplates = [
+                {
+                    name: "Ironhold",
+                    color: "#f85149",
+                    fill: "rgba(248, 81, 73, 0.25)",
+                    points: [{x: 240, y: 90}, {x: 420, y: 70}, {x: 460, y: 200}, {x: 280, y: 220}],
+                    labelX: 350,
+                    labelY: 140,
+                    garrison: 450
+                },
+                {
+                    name: "Eldoria",
+                    color: "#f85149",
+                    fill: "rgba(248, 81, 73, 0.25)",
+                    points: [{x: 150, y: 270}, {x: 280, y: 220}, {x: 340, y: 380}, {x: 180, y: 400}],
+                    labelX: 240,
+                    labelY: 310,
+                    garrison: 380
+                },
+                {
+                    name: "Oakdale",
+                    color: "#f85149",
+                    fill: "rgba(248, 81, 73, 0.25)",
+                    points: [{x: 420, y: 70}, {x: 620, y: 80}, {x: 580, y: 230}, {x: 460, y: 200}],
+                    labelX: 520,
+                    labelY: 145,
+                    garrison: 520
+                },
+                {
+                    name: "Havenport",
+                    color: "#f85149",
+                    fill: "rgba(248, 81, 73, 0.25)",
+                    points: [{x: 280, y: 220}, {x: 460, y: 200}, {x: 500, y: 340}, {x: 340, y: 380}],
+                    labelX: 395,
+                    labelY: 285,
+                    garrison: 410
+                },
+                {
+                    name: "Wilderness",
+                    color: "#f85149",
+                    fill: "rgba(248, 81, 73, 0.25)",
+                    points: [{x: 620, y: 80}, {x: 820, y: 110}, {x: 780, y: 300}, {x: 580, y: 230}],
+                    labelX: 700,
+                    labelY: 180,
+                    garrison: 650
+                },
+                {
+                    name: "Stormgarde",
+                    color: "#f85149",
+                    fill: "rgba(248, 81, 73, 0.25)",
+                    points: [{x: 500, y: 340}, {x: 580, y: 230}, {x: 780, y: 300}, {x: 720, y: 410}, {x: 540, y: 420}],
+                    labelX: 630,
+                    labelY: 335,
+                    garrison: 590
+                }
             ];
 
-            for (let i = 0; i < botCount; i++) {
+            for (let i = 0; i < Math.min(botCount, botTemplates.length); i++) {
                 territories.push({
                     id: i + 1,
-                    name: botNames[i % botNames.length],
+                    name: botTemplates[i].name,
                     owner: "ai",
-                    x: coords[i % coords.length].x,
-                    y: coords[i % coords.length].y,
-                    garrison: 300 + (i * 75),
-                    color: '#da3633'
+                    color: botTemplates[i].color,
+                    fill: botTemplates[i].fill,
+                    points: botTemplates[i].points,
+                    labelX: botTemplates[i].labelX,
+                    labelY: botTemplates[i].labelY,
+                    garrison: botTemplates[i].garrison
                 });
             }
 
             selectedTerritory = territories[1] || territories[0];
             document.getElementById('total-territories-count').innerText = territories.length;
             updateSelectedInfo();
-        }
-
-        function modeBotCount() {
-            const sel = document.getElementById('bot-count-select');
-            return sel ? parseInt(sel.value) : 3;
         }
 
         function updateUI() {
@@ -646,7 +684,6 @@
                 gameState.gold -= goldCost;
                 gameState.food -= foodCost;
                 gameState.army += count;
-                // Also update player capital territory garrison
                 let playerTerritory = territories.find(t => t.owner === 'player');
                 if (playerTerritory) playerTerritory.garrison = gameState.army;
 
@@ -682,10 +719,9 @@
             gameState.stone += 80 + (gameState.quarries * 40);
             gameState.population += 120;
 
-            // AI Bot Turn Simulation
             territories.forEach(t => {
                 if (t.owner === 'ai') {
-                    t.garrison += Math.floor(Math.random() * 30) + 10;
+                    t.garrison += Math.floor(Math.random() * 35) + 15;
                 }
             });
 
@@ -707,7 +743,8 @@
             if (gameState.army >= selectedTerritory.garrison) {
                 gameState.army -= Math.floor(selectedTerritory.garrison * 0.4);
                 selectedTerritory.owner = 'player';
-                selectedTerritory.color = '#f0b429';
+                selectedTerritory.color = '#d4af37';
+                selectedTerritory.fill = 'rgba(212, 175, 55, 0.3)';
                 
                 let playerTerritory = territories.find(t => t.owner === 'player');
                 if (playerTerritory) playerTerritory.garrison = gameState.army;
@@ -724,7 +761,7 @@
 
         function updateSelectedInfo() {
             if (!selectedTerritory) return;
-            document.getElementById('territory-details').innerHTML = `Selected Territory: <strong>${selectedTerritory.name}</strong> (Owner: ${selectedTerritory.owner.toUpperCase()}, Garrison Strength: ${selectedTerritory.garrison})`;
+            document.getElementById('territory-details').innerHTML = `Selected Province: <strong>${selectedTerritory.name}</strong> (Owner: ${selectedTerritory.owner.toUpperCase()}, Garrison Strength: ${selectedTerritory.garrison})`;
             document.getElementById('campaign-target-info').innerHTML = `Target: ${selectedTerritory.name} (Garrison: ${selectedTerritory.garrison})`;
         }
 
@@ -733,50 +770,65 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            ctx.fillStyle = '#101620';
+            // Draw parchment/dark fantasy background texture
+            ctx.fillStyle = '#0b0f17';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1;
-            for(let x = 0; x < canvas.width; x += 50) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for(let y = 0; y < canvas.height; y += 50) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
-
-            ctx.strokeStyle = '#2d3b4e';
-            ctx.lineWidth = 3;
-            for(let i = 0; i < territories.length; i++) {
-                for(let j = i + 1; j < territories.length; j++) {
-                    ctx.beginPath();
-                    ctx.moveTo(territories[i].x, territories[i].y);
-                    ctx.lineTo(territories[j].x, territories[j].y);
-                    ctx.stroke();
+            // Draw grid dots
+            ctx.fillStyle = '#1c2638';
+            for(let x = 30; x < canvas.width; x += 40) {
+                for(let y = 30; y < canvas.height; y += 40) {
+                    ctx.fillRect(x, y, 2, 2);
                 }
             }
 
+            // Draw each polygonal territory
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
 
-                ctx.fillStyle = t.owner === 'player' ? 'rgba(240, 180, 41, 0.45)' : 'rgba(218, 54, 51, 0.35)';
-                ctx.strokeStyle = isSelected ? '#ffffff' : t.color;
-                ctx.lineWidth = isSelected ? 4 : 2;
-
                 ctx.beginPath();
-                ctx.arc(t.x, t.y, 38, 0, Math.PI * 2);
+                t.points.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+                ctx.closePath();
+
+                ctx.fillStyle = t.owner === 'player' ? 'rgba(212, 175, 55, 0.35)' : 'rgba(248, 81, 73, 0.25)';
                 ctx.fill();
+
+                ctx.strokeStyle = isSelected ? '#ffffff' : t.color;
+                ctx.lineWidth = isSelected ? 3 : 2;
                 ctx.stroke();
 
+                // Draw territory banner / label card
+                ctx.fillStyle = 'rgba(17, 23, 32, 0.85)';
+                ctx.strokeStyle = t.color;
+                ctx.lineWidth = 1;
+                ctx.fillRect(t.labelX - 50, t.labelY - 18, 100, 36);
+                ctx.strokeRect(t.labelX - 50, t.labelY - 18, 100, 36);
+
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 12px sans-serif';
+                ctx.font = 'bold 11px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(t.name, t.x, t.y - 6);
+                ctx.fillText(t.name, t.labelX, t.labelY - 4);
 
                 ctx.font = '10px sans-serif';
-                ctx.fillStyle = '#8b949e';
-                ctx.fillText(`Def: ${t.garrison}`, t.x, t.y + 12);
+                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#8b949e';
+                ctx.fillText(`Def: ${t.garrison}`, t.labelX, t.labelY + 11);
             });
+        }
+
+        // Point-in-polygon collision detection for clicking custom map regions
+        function isPointInPolygon(point, vs) {
+            let x = point.x, y = point.y;
+            let inside = false;
+            for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+                let xi = vs[i].x, yi = vs[i].y;
+                let xj = vs[j].x, yj = vs[j].y;
+                let intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
         }
 
         document.getElementById('worldCanvas').addEventListener('click', function(event) {
@@ -787,8 +839,7 @@
             const clickY = (event.clientY - rect.top) * scaleY;
 
             territories.forEach(t => {
-                const dist = Math.sqrt((clickX - t.x) ** 2 + (clickY - t.y) ** 2);
-                if (dist <= 38) {
+                if (isPointInPolygon({x: clickX, y: clickY}, t.points)) {
                     selectedTerritory = t;
                     updateSelectedInfo();
                     drawWorldMap();
