@@ -6,16 +6,15 @@
     <title>Kingdoms at War: Tabletop Edition</title>
     <style>
         :root {
-            --bg-dark: #0b0f15;
-            --bg-panel: #141c28;
-            --bg-card: #1c2636;
-            --border-gold: #d4af37;
-            --border-subtle: #2d3f59;
-            --text-light: #f0f6fc;
-            --text-muted: #8b949e;
-            --accent-gold: #f1e05a;
-            --accent-red: #f85149;
-            --accent-blue: #58a6ff;
+            --bg-dark: #1b1611;
+            --bg-panel: #f3e9cb;
+            --bg-card: #fff8e8;
+            --border-gold: #b8860b;
+            --border-subtle: #d3c4a2;
+            --text-light: #2c221e;
+            --text-muted: #635244;
+            --accent-gold: #d4af37;
+            --accent-red: #a52a2a;
             --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
@@ -42,7 +41,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: linear-gradient(rgba(11, 15, 21, 0.9), rgba(11, 15, 21, 0.98)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
+            background: linear-gradient(rgba(27, 22, 17, 0.88), rgba(27, 22, 17, 0.96)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -52,8 +51,9 @@
         }
 
         .lobby-card {
-            background: var(--bg-panel);
-            border: 2px solid var(--border-gold);
+            background: #fdf6e2;
+            color: #2c221e;
+            border: 3px solid var(--border-gold);
             border-radius: 12px;
             padding: 30px;
             width: 500px;
@@ -62,7 +62,7 @@
         }
 
         .lobby-card h1 {
-            color: var(--border-gold);
+            color: #5a4210;
             font-size: 1.8rem;
             letter-spacing: 3px;
             margin-bottom: 5px;
@@ -83,30 +83,31 @@
         .form-group label {
             display: block;
             font-size: 0.75rem;
-            color: var(--border-gold);
+            color: #5a4210;
             margin-bottom: 5px;
             text-transform: uppercase;
             letter-spacing: 1px;
+            font-weight: bold;
         }
 
         .form-control {
             width: 100%;
             padding: 10px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
+            background: #fff;
+            border: 1px solid var(--border-gold);
             color: var(--text-light);
             border-radius: 6px;
             font-size: 0.9rem;
         }
 
         .form-control:focus {
-            border-color: var(--border-gold);
+            border-color: #5a4210;
             outline: none;
         }
 
         .btn-gold {
             background: linear-gradient(135deg, #d4af37, #aa820a);
-            color: #000;
+            color: #fff;
             border: none;
             width: 100%;
             padding: 12px;
@@ -126,32 +127,33 @@
 
         /* GAME HEADER */
         header {
-            background-color: var(--bg-panel);
+            background-color: #e6dbbf;
             border-bottom: 2px solid var(--border-gold);
             padding: 10px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            color: #2c221e;
         }
 
         .header-title h2 {
             font-size: 1.15rem;
-            color: var(--border-gold);
+            color: #5a4210;
             letter-spacing: 1px;
         }
 
         .header-title span {
             font-size: 0.75rem;
-            color: var(--text-muted);
+            color: #635244;
         }
 
         .stats-bar {
             display: flex;
             gap: 15px;
-            background: var(--bg-card);
+            background: #fdf6e2;
             padding: 8px 18px;
             border-radius: 6px;
-            border: 1px solid var(--border-subtle);
+            border: 1px solid var(--border-gold);
             font-size: 0.85rem;
         }
 
@@ -170,7 +172,7 @@
 
         sidebar {
             width: 230px;
-            background-color: var(--bg-panel);
+            background-color: #e6dbbf;
             border-right: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
@@ -179,9 +181,9 @@
         }
 
         .nav-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-light);
+            background: #fdf6e2;
+            border: 1px solid var(--border-gold);
+            color: #2c221e;
             padding: 12px 15px;
             text-align: left;
             border-radius: 6px;
@@ -194,9 +196,9 @@
         }
 
         .nav-btn:hover, .nav-btn.active {
-            background: rgba(212, 175, 55, 0.15);
-            border-color: var(--border-gold);
-            color: var(--border-gold);
+            background: rgba(184, 134, 11, 0.25);
+            border-color: #5a4210;
+            color: #5a4210;
             font-weight: bold;
         }
 
@@ -207,11 +209,11 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
-            background: radial-gradient(circle at center, #141c28 0%, #0b0f15 100%);
+            background: #2b221a;
         }
 
         .map-wrapper {
-            background: var(--bg-panel);
+            background: #e6dbbf;
             border: 2px solid var(--border-gold);
             border-radius: 8px;
             padding: 20px;
@@ -231,7 +233,7 @@
         }
 
         .map-header h3 {
-            color: var(--border-gold);
+            color: #5a4210;
             font-size: 1.2rem;
             letter-spacing: 1px;
         }
@@ -239,8 +241,8 @@
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #111822;
-            border: 1px solid var(--border-subtle);
+            background: #f3e9cb;
+            border: 1px solid var(--border-gold);
             border-radius: 6px;
             overflow: hidden;
             min-height: 440px;
@@ -262,17 +264,18 @@
         }
 
         .dash-card {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
+            background: #fdf6e2;
+            border: 1px solid var(--border-gold);
             border-radius: 8px;
             padding: 15px;
             display: flex;
             flex-direction: column;
             gap: 10px;
+            color: #2c221e;
         }
 
         .dash-card h4 {
-            color: var(--border-gold);
+            color: #5a4210;
             font-size: 0.95rem;
             border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 6px;
@@ -290,14 +293,15 @@
         }
 
         .panel-box {
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
+            background: #e6dbbf;
+            border: 1px solid var(--border-gold);
             border-radius: 8px;
             padding: 20px;
+            color: #2c221e;
         }
 
         .panel-box h3 {
-            color: var(--border-gold);
+            color: #5a4210;
             font-size: 1.1rem;
             margin-bottom: 12px;
             border-bottom: 1px solid var(--border-subtle);
@@ -308,7 +312,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--bg-card);
+            background: #fdf6e2;
             border: 1px solid var(--border-subtle);
             padding: 12px;
             border-radius: 6px;
@@ -316,8 +320,8 @@
         }
 
         .btn-small {
-            background: var(--border-gold);
-            color: #000;
+            background: linear-gradient(135deg, #d4af37, #aa820a);
+            color: #fff;
             border: none;
             padding: 8px 14px;
             font-weight: bold;
@@ -332,11 +336,11 @@
         }
 
         .log-box {
-            background: var(--bg-card);
+            background: #fdf6e2;
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
             padding: 12px;
-            height: 120px;
+            height: 110px;
             overflow-y: auto;
             font-size: 0.8rem;
             color: var(--text-muted);
@@ -433,13 +437,13 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - BATTLEMAP</h3>
-                        <button class="btn-small" style="background: linear-gradient(135deg, #58a6ff, #1f6feb); color:#fff;" onclick="endTurn()">Complete Turn & Advance Year</button>
+                        <h3>THE VALE OF ASTORIA - TABLETOP BATTLEMAP</h3>
+                        <button class="btn-small" style="background: linear-gradient(135deg, #d4af37, #8c6d33); color:#fff;" onclick="endTurn()">Complete Turn & Advance Year</button>
                     </div>
                     <div class="canvas-container">
                         <canvas id="worldCanvas" width="980" height="420"></canvas>
                     </div>
-                    <div id="territory-details" style="margin-top: 12px; font-size: 0.9rem; color: var(--border-gold);">
+                    <div id="territory-details" style="margin-top: 12px; font-size: 0.9rem; color: #5a4210; font-weight: bold;">
                         Selected Territory: None - Click any castle on the map to inspect, trade, or attack.
                     </div>
                 </div>
@@ -855,23 +859,50 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // Dark Tabletop Background with Glowing Vignette
-            ctx.fillStyle = '#0f1724';
+            // 1. Warm Hand-Drawn Parchment Background Texture matching the reference style
+            ctx.fillStyle = '#f3e9cb';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Grid
-            ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+            // 2. Vintage Cartography Grid & Contours
+            ctx.strokeStyle = '#e2d3ab';
             ctx.lineWidth = 1;
-            for(let x = 0; x < canvas.width; x += 60) {
+            for(let x = 0; x < canvas.width; x += 50) {
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
             }
-            for(let y = 0; y < canvas.height; y += 60) {
+            for(let y = 0; y < canvas.height; y += 50) {
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Roads
-            ctx.strokeStyle = '#d4af37';
-            ctx.lineWidth = 2.5;
+            // 3. Hand-Drawn Terrain: Mountain Ranges (Top Right)
+            ctx.fillStyle = '#7a6f5d';
+            ctx.strokeStyle = '#3d362c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(850, 90); ctx.lineTo(890, 30); ctx.lineTo(940, 90);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(890, 90); ctx.lineTo(930, 40); ctx.lineTo(980, 90);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            // 4. Hand-Drawn Terrain: Pine Forests (Center/Right)
+            ctx.fillStyle = '#4a6b41';
+            ctx.strokeStyle = '#233320';
+            ctx.lineWidth = 1.5;
+            for(let fx = 560; fx <= 680; fx += 30) {
+                ctx.beginPath();
+                ctx.moveTo(fx, 150); ctx.lineTo(fx + 12, 100); ctx.lineTo(fx + 24, 150);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+
+            // 5. Vintage Cartography Gold Border Frame
+            ctx.strokeStyle = '#b8860b';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+            // 6. Winding Gold-Accented Trade Roads Between Territories
+            ctx.strokeStyle = '#8c7a6b';
+            ctx.lineWidth = 3;
             ctx.setLineDash([6, 4]);
             for(let i = 0; i < territories.length; i++) {
                 for(let j = i + 1; j < territories.length; j++) {
@@ -883,7 +914,7 @@
             }
             ctx.setLineDash([]);
 
-            // Castle Cards
+            // 7. Detailed Illustrated Tabletop Castle Cards matching the reference image layout
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
                 let cardWidth = 140;
@@ -893,17 +924,17 @@
 
                 if (isSelected) {
                     ctx.shadowColor = '#d4af37';
-                    ctx.shadowBlur = 15;
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 3;
+                    ctx.shadowBlur = 18;
+                    ctx.strokeStyle = '#5a4210';
+                    ctx.lineWidth = 3.5;
                 } else {
-                    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                    ctx.shadowColor = 'rgba(0,0,0,0.4)';
                     ctx.shadowBlur = 8;
-                    ctx.strokeStyle = t.owner === 'player' ? '#d4af37' : '#3a4d6b';
+                    ctx.strokeStyle = t.owner === 'player' ? '#b8860b' : '#635244';
                     ctx.lineWidth = 2;
                 }
 
-                ctx.fillStyle = '#161f2e';
+                ctx.fillStyle = '#fff8e8';
                 ctx.beginPath();
                 ctx.roundRect(x, y, cardWidth, cardHeight, 8);
                 ctx.fill();
@@ -911,7 +942,7 @@
                 ctx.shadowBlur = 0;
 
                 // Header Banner
-                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#283548';
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#635244';
                 ctx.beginPath();
                 ctx.roundRect(x + 4, y + 4, cardWidth - 8, 22, [6, 6, 0, 0]);
                 ctx.fill();
@@ -921,16 +952,16 @@
                 ctx.textAlign = 'center';
                 ctx.fillText(t.banner, t.x, y + 18);
 
-                // Castle Icon
-                ctx.fillStyle = t.owner === 'player' ? '#d4af37' : '#8b949e';
+                // Castle Icon Graphic
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#8b4513';
                 ctx.fillRect(t.x - 10, y + 32, 20, 16);
 
                 // Title & Garrison
-                ctx.fillStyle = '#f0f6fc';
+                ctx.fillStyle = '#2c221e';
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillText(t.name, t.x, y + 60);
 
-                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
                 ctx.font = 'bold 9px sans-serif';
                 ctx.fillText(`Def: ${t.garrison}`, t.x, y + 76);
             });
