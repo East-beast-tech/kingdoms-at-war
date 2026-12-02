@@ -131,7 +131,7 @@
         .map-container {
             position: relative;
             width: 100%;
-            height: 400px;
+            height: 420px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 6px;
@@ -145,6 +145,7 @@
             display: block;
             width: 100%;
             height: 100%;
+            cursor: pointer;
         }
 
         .btn {
@@ -163,8 +164,26 @@
 
         .controls-bar {
             display: flex;
-            gap: 10px;
+            justify-content: space-between;
             align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .build-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
         }
 
         .hidden {
@@ -192,10 +211,8 @@
         <sidebar>
             <button class="nav-btn active" onclick="switchTab('map')">🗺️ World Map</button>
             <button class="nav-btn" onclick="switchTab('overview')">👑 Kingdom Overview</button>
-            <button class="nav-btn" onclick="switchTab('military')">⚔️ Military & Armies</button>
+            <button class="nav-btn" onclick="switchTab('military')">⚔️ Military & Conquest</button>
             <button class="nav-btn" onclick="switchTab('economy')">⚖️ Economy & Taxes</button>
-            <button class="nav-btn" onclick="switchTab('diplomacy')">🤝 Diplomacy</button>
-            <button class="nav-btn" onclick="switchTab('research')">📜 Research</button>
             <button class="nav-btn" onclick="switchTab('construction')">🏗️ Construction</button>
         </sidebar>
 
@@ -204,13 +221,16 @@
             <div id="tab-map" class="tab-content">
                 <div class="card">
                     <h2>Interactive World Map</h2>
-                    <p style="margin-bottom: 10px; font-size: 0.85rem; color: var(--text-muted);">Click territories to view details, deploy armies, or expand borders.</p>
-                    <div class="controls-bar" style="margin-bottom: 10px;">
+                    <p style="margin-bottom: 10px; font-size: 0.85rem; color: var(--text-muted);">Click any territory on the map to inspect or attack it!</p>
+                    <div class="controls-bar">
                         <span>Room Code: <strong id="room-code">KAW-8842</strong></span>
-                        <button class="btn" onclick="endTurn()">End Year (1250 AD)</button>
+                        <button class="btn" onclick="endTurn()">End Year (<span id="year-display">1250</span> AD)</button>
                     </div>
                     <div class="map-container">
                         <canvas id="gameCanvas" width="800" height="400"></canvas>
+                    </div>
+                    <div id="territory-info" style="margin-top: 15px; font-size: 0.9rem; color: var(--accent-gold);">
+                        Selected Territory: <strong>Dubai (Capital)</strong> - Click map to select.
                     </div>
                 </div>
             </div>
@@ -218,18 +238,30 @@
             <!-- OVERVIEW TAB -->
             <div id="tab-overview" class="tab-content hidden">
                 <div class="card">
-                    <h2>Kingdom Overview - Dubai (Science Specialization)</h2>
-                    <p>Capital: Dubai City</p>
-                    <p>Current Tech Level: Advanced Irrigation & Mathematics</p>
+                    <h2>Kingdom Overview</h2>
+                    <p><strong>Primary Realm:</strong> Dubai (Science Specialization)</p>
+                    <p><strong>Capital City:</strong> Dubai Fort</p>
+                    <p><strong>Territories Controlled:</strong> <span id="territory-count">1</span></p>
                 </div>
             </div>
 
             <!-- MILITARY TAB -->
             <div id="tab-military" class="tab-content hidden">
                 <div class="card">
-                    <h2>Military Command</h2>
-                    <p>Manage and recruit troops to defend your territories or launch attacks.</p>
-                    <button class="btn" style="margin-top: 15px;" onclick="recruitTroops()">Recruit 50 Soldiers (Cost: 100 Gold)</button>
+                    <h2>Military Command & Conquest</h2>
+                    <p style="margin-bottom: 15px;">Recruit soldiers and launch invasions into neighboring territories to expand your empire.</p>
+                    <div class="grid-2">
+                        <div>
+                            <h3>Recruit Troops</h3>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Train 50 soldiers to bolster your frontline defense and attack power.</p>
+                            <button class="btn" onclick="recruitTroops()">Recruit Soldiers (100 Gold)</button>
+                        </div>
+                        <div>
+                            <h3>Launch Invasion</h3>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Attack the selected territory from the map tab.</p>
+                            <button class="btn" style="background: var(--accent-red); color: #fff;" onclick="attackSelectedTerritory()">Attack Selected Territory</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -237,23 +269,7 @@
             <div id="tab-economy" class="tab-content hidden">
                 <div class="card">
                     <h2>Economic Management</h2>
-                    <p>Adjust tax rates, manage trade routes, and oversee production.</p>
-                </div>
-            </div>
-
-            <!-- DIPLOMACY TAB -->
-            <div id="tab-diplomacy" class="tab-content hidden">
-                <div class="card">
-                    <h2>Diplomatic Relations</h2>
-                    <p>Negotiate treaties, declare war, or form alliances with Paris and AI kingdoms.</p>
-                </div>
-            </div>
-
-            <!-- RESEARCH TAB -->
-            <div id="tab-research" class="tab-content hidden">
-                <div class="card">
-                    <h2>Technological Research</h2>
-                    <p>Advance your civilization's science and production speeds.</p>
+                    <p>Collect yearly taxes, manage trade, and balance resources.</p>
                 </div>
             </div>
 
@@ -261,7 +277,28 @@
             <div id="tab-construction" class="tab-content hidden">
                 <div class="card">
                     <h2>Construction & Buildings</h2>
-                    <p>Construct castles, markets, farms, and defensive fortifications.</p>
+                    <p style="margin-bottom: 15px;">Build structures in your realm to generate passive resources.</p>
+                    <div class="build-item">
+                        <div>
+                            <strong>Farm</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Produces +50 Food per year.</p>
+                        </div>
+                        <button class="btn" onclick="buildStructure('farm')">Build (150 Gold, 50 Wood)</button>
+                    </div>
+                    <div class="build-item">
+                        <div>
+                            <strong>Lumber Mill</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Produces +40 Wood per year.</p>
+                        </div>
+                        <button class="btn" onclick="buildStructure('mill')">Build (120 Gold)</button>
+                    </div>
+                    <div class="build-item">
+                        <div>
+                            <strong>Marketplace</strong>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Generates +75 Gold per year.</p>
+                        </div>
+                        <button class="btn" onclick="buildStructure('market')">Build (200 Gold, 100 Wood)</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -274,8 +311,21 @@
             wood: 500,
             army: 300,
             population: 2400,
-            year: 1250
+            year: 1250,
+            farms: 1,
+            mills: 1,
+            markets: 1
         };
+
+        let territories = [
+            { id: 0, name: "Dubai", owner: "player", x: 160, y: 200, garrison: 300, color: '#f0b429' },
+            { id: 1, name: "Paris", owner: "neutral", x: 320, y: 120, garrison: 150, color: '#238636' },
+            { id: 2, name: "London", owner: "neutral", x: 300, y: 280, garrison: 200, color: '#238636' },
+            { id: 3, name: "Cairo", owner: "enemy", x: 500, y: 160, garrison: 350, color: '#da3633' },
+            { id: 4, name: "Rome", owner: "enemy", x: 640, y: 240, garrison: 400, color: '#da3633' }
+        ];
+
+        let selectedTerritory = territories[0];
 
         function updateUI() {
             document.getElementById('gold-stat').innerText = gameState.gold.toLocaleString();
@@ -283,6 +333,10 @@
             document.getElementById('wood-stat').innerText = gameState.wood.toLocaleString();
             document.getElementById('army-stat').innerText = gameState.army.toLocaleString();
             document.getElementById('pop-stat').innerText = gameState.population.toLocaleString();
+            document.getElementById('year-display').innerText = gameState.year;
+            
+            let ownedCount = territories.filter(t => t.owner === 'player').length;
+            document.getElementById('territory-count').innerText = ownedCount;
         }
 
         function switchTab(tabName) {
@@ -304,16 +358,57 @@
                 updateUI();
                 alert('Successfully recruited 50 soldiers!');
             } else {
-                alert('Not enough gold!');
+                alert('Not enough gold! You need 100 gold.');
             }
+        }
+
+        function buildStructure(type) {
+            if (type === 'farm' && gameState.gold >= 150 && gameState.wood >= 50) {
+                gameState.gold -= 150; gameState.wood -= 50; gameState.farms++;
+                alert('Farm constructed successfully!');
+            } else if (type === 'mill' && gameState.gold >= 120) {
+                gameState.gold -= 120; gameState.mills++;
+                alert('Lumber Mill constructed successfully!');
+            } else if (type === 'market' && gameState.gold >= 200 && gameState.wood >= 100) {
+                gameState.gold -= 200; gameState.wood -= 100; gameState.markets++;
+                alert('Marketplace constructed successfully!');
+            } else {
+                alert('Not enough resources to build this structure!');
+            }
+            updateUI();
         }
 
         function endTurn() {
             gameState.year++;
-            gameState.gold += 150;
-            gameState.food += 100;
+            gameState.gold += 150 + (gameState.markets * 75);
+            gameState.food += 100 + (gameState.farms * 50);
+            gameState.wood += 50 + (gameState.mills * 40);
             updateUI();
-            alert('Year ended. Advanced to ' + gameState.year + ' AD.');
+            alert('Year ended. Advanced to ' + gameState.year + ' AD. Resources collected!');
+        }
+
+        function attackSelectedTerritory() {
+            if (!selectedTerritory) {
+                alert('Please select a territory on the map first.');
+                return;
+            }
+            if (selectedTerritory.owner === 'player') {
+                alert('You already own this territory!');
+                return;
+            }
+
+            if (gameState.army >= selectedTerritory.garrison) {
+                gameState.army -= Math.floor(selectedTerritory.garrison * 0.5);
+                selectedTerritory.owner = 'player';
+                selectedTerritory.color = '#f0b429';
+                updateUI();
+                drawMap();
+                alert('Victory! You successfully conquered ' + selectedTerritory.name + '!');
+            } else {
+                gameState.army = Math.max(0, gameState.army - 50);
+                updateUI();
+                alert('Defeat! Your army was too small to breach the garrison. Recruit more troops!');
+            }
         }
 
         function drawMap() {
@@ -321,11 +416,10 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
             
-            // Background
             ctx.fillStyle = '#161b22';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw grid pattern
+            // Draw grid lines
             ctx.strokeStyle = '#30363d';
             ctx.lineWidth = 1;
             for(let x = 0; x < canvas.width; x += 40) {
@@ -335,31 +429,56 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Draw Dubai Territory (Science - Gold/Green)
-            ctx.fillStyle = 'rgba(240, 180, 41, 0.3)';
-            ctx.strokeStyle = '#f0b429';
+            // Draw connection lines between territories
+            ctx.strokeStyle = '#30363d';
             ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(250, 200, 70, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            for(let i = 0; i < territories.length; i++) {
+                for(let j = i + 1; j < territories.length; j++) {
+                    ctx.beginPath();
+                    ctx.moveTo(territories[i].x, territories[i].y);
+                    ctx.lineTo(territories[j].x, territories[j].y);
+                    ctx.stroke();
+                }
+            }
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 12px sans-serif';
-            ctx.fillText('DUBAI (Capital)', 210, 200);
+            // Draw each territory node
+            territories.forEach(t => {
+                ctx.fillStyle = t.owner === 'player' ? 'rgba(240, 180, 41, 0.4)' : (t.owner === 'enemy' ? 'rgba(218, 54, 51, 0.4)' : 'rgba(35, 134, 54, 0.4)');
+                ctx.strokeStyle = t.color;
+                ctx.lineWidth = (selectedTerritory && selectedTerritory.id === t.id) ? 4 : 2;
+                
+                ctx.beginPath();
+                ctx.arc(t.x, t.y, 35, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
 
-            // Draw Paris Territory (Economy - Blue)
-            ctx.fillStyle = 'rgba(35, 134, 54, 0.3)';
-            ctx.strokeStyle = '#238636';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(550, 200, 70, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('PARIS (Capital)', 515, 200);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(t.name, t.x, t.y - 5);
+                ctx.font = '10px sans-serif';
+                ctx.fillStyle = '#8b949e';
+                ctx.fillText(`Def: ${t.garrison}`, t.x, t.y + 12);
+            });
         }
+
+        // Handle canvas clicks to select territories
+        document.getElementById('gameCanvas').addEventListener('click', function(event) {
+            const rect = this.getBoundingClientRect();
+            const scaleX = this.width / rect.width;
+            const scaleY = this.height / rect.height;
+            const clickX = (event.clientX - rect.left) * scaleX;
+            const clickY = (event.clientY - rect.top) * scaleY;
+
+            territories.forEach(t => {
+                const dist = Math.sqrt((clickX - t.x) ** 2 + (clickY - t.y) ** 2);
+                if (dist <= 35) {
+                    selectedTerritory = t;
+                    document.getElementById('territory-info').innerHTML = `Selected Territory: <strong>${t.name}</strong> (Owner: ${t.owner.toUpperCase()}, Garrison: ${t.garrison})`;
+                    drawMap();
+                }
+            });
+        });
 
         window.onload = () => {
             updateUI();
