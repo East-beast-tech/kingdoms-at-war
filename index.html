@@ -1,581 +1,370 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kingdoms at War - Medieval Strategy Simulator</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        medieval: {
-                            dark: '#0B0F17',
-                            card: '#131C2E',
-                            border: '#2A3955',
-                            gold: '#D4AF37',
-                            goldHover: '#E5C158',
-                            blood: '#8B0000',
-                            parchment: '#F4ECD8'
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['Cinzel', 'Georgia', 'serif'],
-                        sans: ['Inter', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Kingdoms at War</title>
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #0B0F17; color: #F4ECD8; overflow-x: hidden; }
-        .font-cinzel { font-family: 'Cinzel', Georgia, serif; }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0B0F17; }
-        ::-webkit-scrollbar-thumb { background: #2A3955; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
-        /* Glowing effects */
-        .gold-glow { text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
-        .box-glow { box-shadow: 0 0 15px rgba(212, 175, 55, 0.15); }
-        /* Map grid pattern */
-        .map-bg {
-            background-color: #0d1424;
-            background-image: radial-gradient(#2A3955 1px, transparent 1px), radial-gradient(#2A3955 1px, #0d1424 1px);
-            background-size: 40px 40px;
-            background-position: 0 0, 20px 20px;
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-card: #21262d;
+            --border-color: #30363d;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent-gold: #f0b429;
+            --accent-red: #da3633;
+            --accent-blue: #238636;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .title-area h1 {
+            font-size: 1.25rem;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+        }
+
+        .title-area p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .top-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            background: var(--bg-card);
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        sidebar {
+            width: 250px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 15px;
+            text-align: left;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--accent-gold);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .btn {
+            background: var(--accent-gold);
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .controls-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col select-none">
+<body>
 
-    <!-- Top Navigation / Header -->
-    <header class="bg-medieval-card border-b border-medieval-border px-4 py-3 flex flex-wrap items-center justify-between shadow-lg z-30">
-        <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-600 to-yellow-500 flex items-center justify-center border border-medieval-gold shadow-md">
-                <i class="fa-solid fa-chess-rook text-medieval-dark text-lg"></i>
-            </div>
-            <div>
-                <h1 class="font-cinzel font-bold text-xl tracking-wider text-medieval-gold gold-glow">Kingdoms at War</h1>
-                <p class="text-xs text-gray-400">Medieval Strategy & Diplomacy Simulator</p>
-            </div>
+    <header>
+        <div class="title-area">
+            <h1>KINGDOMS AT WAR</h1>
+            <p>Medieval Strategy & Diplomacy Simulator</p>
         </div>
-
-        <!-- Global Resources Bar -->
-        <div id="resource-bar" class="flex flex-wrap items-center gap-4 my-2 sm:my-0 bg-medieval-dark/80 px-4 py-2 rounded-xl border border-medieval-border text-sm">
-            <div class="flex items-center space-x-1.5" title="Gold / Treasury">
-                <i class="fa-solid fa-coins text-yellow-400"></i>
-                <span id="res-gold" class="font-bold text-yellow-200">1,250</span>
-            </div>
-            <div class="flex items-center space-x-1.5" title="Food / Grain">
-                <i class="fa-solid fa-wheat-awn text-amber-500"></i>
-                <span id="res-food" class="font-bold text-amber-200">800</span>
-            </div>
-            <div class="flex items-center space-x-1.5" title="Wood / Timber">
-                <i class="fa-solid fa-tree text-emerald-500"></i>
-                <span id="res-wood" class="font-bold text-emerald-200">500</span>
-            </div>
-            <div class="flex items-center space-x-1.5" title="Iron / Ore">
-                <i class="fa-solid fa-shield-halved text-slate-400"></i>
-                <span id="res-iron" class="font-bold text-slate-200">300</span>
-            </div>
-            <div class="flex items-center space-x-1.5" title="Research Knowledge">
-                <i class="fa-solid fa-book-atlas text-blue-400"></i>
-                <span id="res-science" class="font-bold text-blue-200">120</span>
-            </div>
-            <div class="flex items-center space-x-1.5" title="Population">
-                <i class="fa-solid fa-users text-purple-400"></i>
-                <span id="res-pop" class="font-bold text-purple-200">2,400</span>
-            </div>
-        </div>
-
-        <!-- Year / Turn Control -->
-        <div class="flex items-center space-x-3">
-            <div class="bg-medieval-dark px-3 py-1.5 rounded-lg border border-medieval-border text-right">
-                <div class="text-xs text-gray-400">Multiplayer Room</div>
-                <div id="room-code-display" class="font-cinzel font-bold text-medieval-gold cursor-pointer" onclick="showRoomModal()" title="Click to share room code">KAW-8842</div>
-            </div>
-            <div class="bg-medieval-dark px-3 py-1.5 rounded-lg border border-medieval-border text-right">
-                <div class="text-xs text-gray-400">Current Era</div>
-                <div id="game-year" class="font-cinzel font-bold text-medieval-gold">Year 1250 AD</div>
-            </div>
-            <button onclick="nextTurn()" class="px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-medieval-dark font-bold font-cinzel rounded-lg shadow-lg border border-medieval-gold transition transform active:scale-95 flex items-center space-x-2">
-                <i class="fa-solid fa-hourglass-end"></i>
-                <span>End Year</span>
-            </button>
-            <button onclick="saveGame()" class="p-2.5 bg-medieval-dark hover:bg-medieval-border rounded-lg border border-medieval-border text-gray-300 hover:text-medieval-gold transition" title="Save Game">
-                <i class="fa-solid fa-floppy-disk"></i>
-            </button>
-            <button onclick="toggleAudio()" id="audio-btn" class="p-2.5 bg-medieval-dark hover:bg-medieval-border rounded-lg border border-medieval-border text-gray-300 hover:text-medieval-gold transition" title="Toggle Sound FX">
-                <i class="fa-solid fa-volume-high"></i>
-            </button>
+        <div class="top-stats">
+            <div class="stat-item">🪙 <span id="gold-stat">1,250</span></div>
+            <div class="stat-item">🌾 <span id="food-stat">800</span></div>
+            <div class="stat-item">🌲 <span id="wood-stat">500</span></div>
+            <div class="stat-item">🛡️ <span id="army-stat">300</span></div>
+            <div class="stat-item">👥 <span id="pop-stat">2,400</span></div>
         </div>
     </header>
 
-    <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-        
-        <!-- Left Sidebar Navigation -->
-        <nav class="w-full md:w-64 bg-medieval-card border-r border-medieval-border flex md:flex-col justify-around md:justify-start p-2 md:p-4 space-x-1 md:space-x-0 md:space-y-2 z-20">
-            <button onclick="switchTab('map')" id="nav-map" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition bg-medieval-gold/20 text-medieval-gold border border-medieval-gold/50">
-                <i class="fa-solid fa-map-location-dot w-5 text-center"></i>
-                <span class="hidden md:inline">World Map</span>
-            </button>
-            <button onclick="switchTab('kingdom')" id="nav-kingdom" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition text-gray-400 hover:bg-medieval-border/50 hover:text-medieval-parchment">
-                <i class="fa-solid fa-crown w-5 text-center"></i>
-                <span class="hidden md:inline">Kingdom Overview</span>
-            </button>
-            <button onclick="switchTab('military')" id="nav-military" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition text-gray-400 hover:bg-medieval-border/50 hover:text-medieval-parchment">
-                <i class="fa-solid fa-chess-knight w-5 text-center"></i>
-                <span class="hidden md:inline">Military & Armies</span>
-            </button>
-            <button onclick="switchTab('economy')" id="nav-economy" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition text-gray-400 hover:bg-medieval-border/50 hover:text-medieval-parchment">
-                <i class="fa-solid fa-scale-balanced w-5 text-center"></i>
-                <span class="hidden md:inline">Economy & Trade</span>
-            </button>
-            <button onclick="switchTab('diplomacy')" id="nav-diplomacy" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition text-gray-400 hover:bg-medieval-border/50 hover:text-medieval-parchment">
-                <i class="fa-solid fa-handshake w-5 text-center"></i>
-                <span class="hidden md:inline">Diplomacy & Wars</span>
-            </button>
-            <button onclick="switchTab('research')" id="nav-research" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition text-gray-400 hover:bg-medieval-border/50 hover:text-medieval-parchment">
-                <i class="fa-solid fa-flask w-5 text-center"></i>
-                <span class="hidden md:inline">Research & Tech</span>
-            </button>
-            <button onclick="switchTab('construction')" id="nav-construction" class="nav-btn flex items-center space-x-3 px-4 py-3 rounded-xl font-cinzel text-sm font-semibold transition text-gray-400 hover:bg-medieval-border/50 hover:text-medieval-parchment">
-                <i class="fa-solid fa-hammer w-5 text-center"></i>
-                <span class="hidden md:inline">Construction</span>
-            </button>
-        </nav>
+    <div class="main-container">
+        <sidebar>
+            <button class="nav-btn active" onclick="switchTab('map')">🗺️ World Map</button>
+            <button class="nav-btn" onclick="switchTab('overview')">👑 Kingdom Overview</button>
+            <button class="nav-btn" onclick="switchTab('military')">⚔️ Military & Armies</button>
+            <button class="nav-btn" onclick="switchTab('economy')">⚖️ Economy & Taxes</button>
+            <button class="nav-btn" onclick="switchTab('diplomacy')">🤝 Diplomacy</button>
+            <button class="nav-btn" onclick="switchTab('research')">📜 Research</button>
+            <button class="nav-btn" onclick="switchTab('construction')">🏗️ Construction</button>
+        </sidebar>
 
-        <!-- Main Display Panes -->
-        <main class="flex-1 flex flex-col overflow-y-auto relative">
-
-            <!-- 1. WORLD MAP TAB -->
-            <div id="tab-map" class="tab-content flex-1 flex flex-col p-4">
-                <div class="flex flex-wrap items-center justify-between mb-4 bg-medieval-card p-4 rounded-xl border border-medieval-border">
-                    <div>
-                        <h2 class="font-cinzel text-xl font-bold text-medieval-gold flex items-center space-x-2">
-                            <i class="fa-solid fa-globe"></i>
-                            <span>Interactive World Map</span>
-                        </h2>
-                        <p class="text-xs text-gray-400">Click territories to view details, deploy armies, or expand borders.</p>
+        <div class="content-area">
+            <!-- MAP TAB -->
+            <div id="tab-map" class="tab-content">
+                <div class="card">
+                    <h2>Interactive World Map</h2>
+                    <p style="margin-bottom: 10px; font-size: 0.85rem; color: var(--text-muted);">Click territories to view details, deploy armies, or expand borders.</p>
+                    <div class="controls-bar" style="margin-bottom: 10px;">
+                        <span>Room Code: <strong id="room-code">KAW-8842</strong></span>
+                        <button class="btn" onclick="endTurn()">End Year (1250 AD)</button>
                     </div>
-                    <div class="flex items-center space-x-3 mt-2 sm:mt-0">
-                        <select id="player-kingdom-select" onchange="changePlayerKingdom(this.value)" class="bg-medieval-dark text-medieval-gold border border-medieval-border px-3 py-1.5 rounded-lg font-cinzel text-sm focus:outline-none">
-                            <option value="Dubai">Dubai (Science Spec)</option>
-                            <option value="Paris">Paris (Economy Spec)</option>
-                            <option value="London">London (Military Spec)</option>
-                            <option value="Rome">Rome (Expansion Spec)</option>
-                            <option value="Cairo">Cairo (Agriculture Spec)</option>
-                        </select>
-                        <div class="text-xs bg-medieval-dark px-3 py-1.5 rounded-lg border border-medieval-border text-gray-300">
-                            Active Player: <span id="active-player-name" class="font-bold text-medieval-gold">Dubai</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Interactive Map Canvas / Grid Container -->
-                <div class="flex-1 map-bg rounded-2xl border border-medieval-border relative overflow-hidden min-h-[500px] flex items-center justify-center p-6 box-glow">
-                    <!-- SVG Map Network -->
-                    <svg id="world-map-svg" class="absolute inset-0 w-full h-full pointer-events-none">
-                        <!-- Connection lines between territories rendered via JS -->
-                    </svg>
-
-                    <!-- Territories Nodes Container -->
-                    <div id="territories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl z-10 my-auto">
-                        <!-- Populated dynamically -->
+                    <div class="map-container">
+                        <canvas id="gameCanvas" width="800" height="400"></canvas>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. KINGDOM OVERVIEW TAB -->
-            <div id="tab-kingdom" class="tab-content hidden flex-1 p-6 space-y-6">
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border box-glow">
-                    <div class="flex flex-wrap justify-between items-start border-b border-medieval-border pb-4">
-                        <div>
-                            <span id="overview-spec-badge" class="px-3 py-1 bg-blue-500/20 text-blue-400 border border-blue-500/40 rounded-full text-xs font-cinzel font-bold">Science Specialization</span>
-                            <h2 id="overview-kingdom-name" class="font-cinzel text-3xl font-bold text-medieval-gold mt-2">Dubai Sultanate</h2>
-                            <p id="overview-capital" class="text-sm text-gray-400">Capital City: Al-Wasl</p>
-                        </div>
-                        <div class="text-right mt-2 sm:mt-0">
-                            <div class="text-xs text-gray-400">Kingdom Status</div>
-                            <div class="text-lg font-bold text-emerald-400 flex items-center space-x-1 justify-end">
-                                <i class="fa-solid fa-shield-virus"></i>
-                                <span id="overview-status">Prospering</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-                        <div class="bg-medieval-dark p-4 rounded-xl border border-medieval-border">
-                            <h3 class="font-cinzel text-sm font-semibold text-gray-400 mb-2">Economic Strength</h3>
-                            <div id="overview-economy" class="text-2xl font-bold text-yellow-400">850 Gold/yr</div>
-                            <p class="text-xs text-gray-500 mt-1">Generated via taxation and trade routes.</p>
-                        </div>
-                        <div class="bg-medieval-dark p-4 rounded-xl border border-medieval-border">
-                            <h3 class="font-cinzel text-sm font-semibold text-gray-400 mb-2">Military Might</h3>
-                            <div id="overview-military" class="text-2xl font-bold text-red-400">3,400 Troops</div>
-                            <p class="text-xs text-gray-500 mt-1">Ready for defense and campaign.</p>
-                        </div>
-                        <div class="bg-medieval-dark p-4 rounded-xl border border-medieval-border">
-                            <h3 class="font-cinzel text-sm font-semibold text-gray-400 mb-2">Technological Tier</h3>
-                            <div id="overview-tech" class="text-2xl font-bold text-blue-400">Level 3 (Advanced)</div>
-                            <p class="text-xs text-gray-500 mt-1">Research speed +35% bonus.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border">
-                    <h3 class="font-cinzel text-xl font-bold text-medieval-gold mb-4">Territory Holdings</h3>
-                    <div id="kingdom-territories-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <!-- Populated by JS -->
-                    </div>
+            <!-- OVERVIEW TAB -->
+            <div id="tab-overview" class="tab-content hidden">
+                <div class="card">
+                    <h2>Kingdom Overview - Dubai (Science Specialization)</h2>
+                    <p>Capital: Dubai City</p>
+                    <p>Current Tech Level: Advanced Irrigation & Mathematics</p>
                 </div>
             </div>
 
-            <!-- 3. MILITARY & ARMIES TAB -->
-            <div id="tab-military" class="tab-content hidden flex-1 p-6 space-y-6">
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border">
-                    <h2 class="font-cinzel text-2xl font-bold text-medieval-gold mb-2">Military Headquarters</h2>
-                    <p class="text-sm text-gray-400">Recruit soldiers, assemble battalions, and dispatch armies to conquer enemy territories.</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Recruitment Panel -->
-                    <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border space-y-4">
-                        <h3 class="font-cinzel text-lg font-bold text-medieval-gold">Recruit Regiments</h3>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-medieval-dark rounded-xl border border-medieval-border">
-                                <div>
-                                    <h4 class="font-bold text-medieval-parchment">Royal Spearmen</h4>
-                                    <p class="text-xs text-gray-400">Cost: 80 Gold, 30 Wood | Strength: 15</p>
-                                </div>
-                                <button onclick="recruitUnit('spearmen')" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-medieval-dark font-bold font-cinzel rounded-lg text-xs transition">Recruit</button>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-medieval-dark rounded-xl border border-medieval-border">
-                                <div>
-                                    <h4 class="font-bold text-medieval-parchment">Knightly Cavalry</h4>
-                                    <p class="text-xs text-gray-400">Cost: 150 Gold, 50 Iron | Strength: 35</p>
-                                </div>
-                                <button onclick="recruitUnit('cavalry')" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-medieval-dark font-bold font-cinzel rounded-lg text-xs transition">Recruit</button>
-                            </div>
-                            <div class="flex items-center justify-between p-3 bg-medieval-dark rounded-xl border border-medieval-border">
-                                <div>
-                                    <h4 class="font-bold text-medieval-parchment">Siege Trebuchets</h4>
-                                    <p class="text-xs text-gray-400">Cost: 250 Gold, 100 Wood | Strength: 60</p>
-                                </div>
-                                <button onclick="recruitUnit('siege')" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-medieval-dark font-bold font-cinzel rounded-lg text-xs transition">Recruit</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Active Armies & Movement -->
-                    <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border space-y-4">
-                        <h3 class="font-cinzel text-lg font-bold text-medieval-gold">Active Armies & Deployments</h3>
-                        <div id="active-armies-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-2">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
+            <!-- MILITARY TAB -->
+            <div id="tab-military" class="tab-content hidden">
+                <div class="card">
+                    <h2>Military Command</h2>
+                    <p>Manage and recruit troops to defend your territories or launch attacks.</p>
+                    <button class="btn" style="margin-top: 15px;" onclick="recruitTroops()">Recruit 50 Soldiers (Cost: 100 Gold)</button>
                 </div>
             </div>
 
-            <!-- 4. ECONOMY & TRADE TAB -->
-            <div id="tab-economy" class="tab-content hidden flex-1 p-6 space-y-6">
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border">
-                    <h2 class="font-cinzel text-2xl font-bold text-medieval-gold mb-2">Trade & Commerce</h2>
-                    <p class="text-sm text-gray-400">Establish trade agreements with foreign kingdoms and manage resource production.</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Trade Proposals -->
-                    <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border space-y-4">
-                        <h3 class="font-cinzel text-lg font-bold text-medieval-gold">Send Trade Offer</h3>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="text-xs text-gray-400">Target Kingdom</label>
-                                <select id="trade-target" class="w-full mt-1 bg-medieval-dark border border-medieval-border px-3 py-2 rounded-xl text-medieval-parchment font-cinzel text-sm">
-                                    <option value="Paris">Paris</option>
-                                    <option value="London">London</option>
-                                    <option value="Rome">Rome</option>
-                                    <option value="Cairo">Cairo</option>
-                                </select>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-xs text-gray-400">You Offer (Gold)</label>
-                                    <input type="number" id="trade-offer-gold" value="100" class="w-full mt-1 bg-medieval-dark border border-medieval-border px-3 py-2 rounded-xl text-medieval-parchment text-sm">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-gray-400">You Request (Food)</label>
-                                    <input type="number" id="trade-request-food" value="150" class="w-full mt-1 bg-medieval-dark border border-medieval-border px-3 py-2 rounded-xl text-medieval-parchment text-sm">
-                                </div>
-                            </div>
-                            <button onclick="sendTradeProposal()" class="w-full py-2.5 bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-medieval-dark font-bold font-cinzel rounded-xl shadow transition">Send Trade Offer</button>
-                        </div>
-                    </div>
-
-                    <!-- Active Trade Routes & Log -->
-                    <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border space-y-4">
-                        <h3 class="font-cinzel text-lg font-bold text-medieval-gold">Active Trade Agreements</h3>
-                        <div id="trade-agreements-list" class="space-y-3 max-h-[250px] overflow-y-auto">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
+            <!-- ECONOMY TAB -->
+            <div id="tab-economy" class="tab-content hidden">
+                <div class="card">
+                    <h2>Economic Management</h2>
+                    <p>Adjust tax rates, manage trade routes, and oversee production.</p>
                 </div>
             </div>
 
-            <!-- 5. DIPLOMACY & WARS TAB -->
-            <div id="tab-diplomacy" class="tab-content hidden flex-1 p-6 space-y-6">
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border">
-                    <h2 class="font-cinzel text-2xl font-bold text-medieval-gold mb-2">Foreign Relations & Treaties</h2>
-                    <p class="text-sm text-gray-400">Form alliances, sign peace pacts, or declare righteous wars against rival kingdoms.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="diplomacy-kingdoms-grid">
-                    <!-- Populated dynamically by JS -->
+            <!-- DIPLOMACY TAB -->
+            <div id="tab-diplomacy" class="tab-content hidden">
+                <div class="card">
+                    <h2>Diplomatic Relations</h2>
+                    <p>Negotiate treaties, declare war, or form alliances with Paris and AI kingdoms.</p>
                 </div>
             </div>
 
-            <!-- 6. RESEARCH & TECH TAB -->
-            <div id="tab-research" class="tab-content hidden flex-1 p-6 space-y-6">
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border">
-                    <h2 class="font-cinzel text-2xl font-bold text-medieval-gold mb-2">Royal Academy & Technologies</h2>
-                    <p class="text-sm text-gray-400">Unlock advanced warfare tactics, architectural wonders, and economic efficiencies.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="tech-tree-grid">
-                    <!-- Populated by JS -->
+            <!-- RESEARCH TAB -->
+            <div id="tab-research" class="tab-content hidden">
+                <div class="card">
+                    <h2>Technological Research</h2>
+                    <p>Advance your civilization's science and production speeds.</p>
                 </div>
             </div>
 
-            <!-- 7. CONSTRUCTION TAB -->
-            <div id="tab-construction" class="tab-content hidden flex-1 p-6 space-y-6">
-                <div class="bg-medieval-card p-6 rounded-2xl border border-medieval-border">
-                    <h2 class="font-cinzel text-2xl font-bold text-medieval-gold mb-2">City Construction & Fortifications</h2>
-                    <p class="text-sm text-gray-400">Upgrade your capital and territories with mighty keeps, farms, mines, and towers.</p>
+            <!-- CONSTRUCTION TAB -->
+            <div id="tab-construction" class="tab-content hidden">
+                <div class="card">
+                    <h2>Construction & Buildings</h2>
+                    <p>Construct castles, markets, farms, and defensive fortifications.</p>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="buildings-grid">
-                    <!-- Populated by JS -->
-                </div>
-            </div>
-
-        </main>
-    </div>
-
-    <!-- Notification / Modal Popup System -->
-    <div id="modal-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div id="modal-box" class="bg-medieval-card border border-medieval-gold p-6 rounded-2xl max-w-lg w-full shadow-2xl space-y-4">
-            <h3 id="modal-title" class="font-cinzel text-2xl font-bold text-medieval-gold">Event Notice</h3>
-            <p id="modal-message" class="text-sm text-gray-300 leading-relaxed">Message content goes here...</p>
-            <div id="modal-extra" class="space-y-2"></div>
-            <div class="flex justify-end space-x-3 pt-2">
-                <button onclick="closeModal()" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-medieval-dark font-bold font-cinzel rounded-xl transition">Confirm</button>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Game Engine -->
     <script>
-        // --- AUDIO SYNTHESIS & SOUND FX ---
-        let audioEnabled = true;
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-
-        function playSound(type) {
-            if (!audioEnabled) return;
-            try {
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                const now = audioCtx.currentTime;
-                if (type === 'click') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, now);
-                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-                    gain.gain.setValueAtTime(0.1, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-                    osc.start(now);
-                    osc.stop(now + 0.08);
-                } else if (type === 'battle') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(120, now);
-                    osc.frequency.linearRampToValueAtTime(60, now + 0.3);
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-                    osc.start(now);
-                    osc.stop(now + 0.3);
-                } else if (type === 'success') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(523.25, now);
-                    osc.frequency.setValueAtTime(659.25, now + 0.1);
-                    osc.frequency.setValueAtTime(783.99, now + 0.2);
-                    gain.gain.setValueAtTime(0.15, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-                    osc.start(now);
-                    osc.stop(now + 0.4);
-                }
-            } catch(e) { console.error(e); }
-        }
-
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            const btn = document.getElementById('audio-btn');
-            btn.innerHTML = audioEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark text-red-400"></i>';
-            playSound('click');
-        }
-
-        // --- GAME STATE & DATA ---
         let gameState = {
-            roomCode: 'KAW-8842',
-            year: 1250,
-            activePlayer: 'Dubai',
-            kingdoms: {
-                Dubai: { name: 'Dubai Sultanate', spec: 'Science', color: 'text-blue-400', border: 'border-blue-500/40', bg: 'bg-blue-500/10', capital: 'Al-Wasl', gold: 1500, food: 900, wood: 600, iron: 400, science: 200, population: 3000, status: 'Prospering', techLevel: 3 },
-                Paris: { name: 'Parisian Kingdom', spec: 'Economy', color: 'text-amber-400', border: 'border-amber-500/40', bg: 'bg-amber-500/10', capital: 'Lutetia', gold: 2000, food: 1000, wood: 500, iron: 300, science: 100, population: 3500, status: 'Stable', techLevel: 2 },
-                London: { name: 'London Empire', spec: 'Military', color: 'text-red-400', border: 'border-red-500/40', bg: 'bg-red-500/10', capital: 'Londinium', gold: 1200, food: 800, wood: 700, iron: 600, science: 80, population: 2800, status: 'Aggressive', techLevel: 2 },
-                Rome: { name: 'Roman Republic', spec: 'Expansion', color: 'text-purple-400', border: 'border-purple-500/40', bg: 'bg-purple-500/10', capital: 'Roma', gold: 1400, food: 1100, wood: 550, iron: 450, science: 90, population: 3200, status: 'Expanding', techLevel: 2 },
-                Cairo: { name: 'Cairo Caliphate', spec: 'Agriculture', color: 'text-emerald-400', border: 'border-emerald-500/40', bg: 'bg-emerald-500/10', capital: 'Fustat', gold: 1300, food: 1600, wood: 400, iron: 350, science: 110, population: 4000, status: 'Bountiful', techLevel: 2 }
-            },
-            territories: [
-                { id: 1, name: 'Al-Wasl Oasis', owner: 'Dubai', type: 'Science Hub', defense: 60, garrison: 450, resources: '+50 Science, +80 Gold' },
-                { id: 2, name: 'Lutetia Valleys', owner: 'Paris', type: 'Trading Capital', defense: 70, garrison: 500, resources: '+150 Gold, +60 Food' },
-                { id: 3, name: 'Londinium Forts', owner: 'London', type: 'Military Bastion', defense: 90, garrison: 700, resources: '+120 Iron, +50 Wood' },
-                { id: 4, name: 'Roma Colosseum', owner: 'Rome', type: 'Imperial Heartland', defense: 80, garrison: 600, resources: '+100 Gold, +100 Food' },
-                { id: 5, name: 'Nile Delta', owner: 'Cairo', type: 'Agricultural Breadbasket', defense: 50, garrison: 400, resources: '+300 Food, +50 Wood' },
-                { id: 6, name: 'Sinai Ridge', owner: 'Neutral', type: 'Border Mountain', defense: 40, garrison: 200, resources: '+80 Iron, +40 Wood' }
-            ],
-            armies: [
-                { id: 101, owner: 'Dubai', name: 'Desert Vanguard', troops: 800, location: 'Al-Wasl Oasis', target: null },
-                { id: 102, owner: 'Paris', name: 'Royal Guard', troops: 950, location: 'Lutetia Valleys', target: null },
-                { id: 103, owner: 'London', name: 'Iron Legions', troops: 1100, location: 'Londinium Forts', target: null }
-            ],
-            diplomacy: {
-                Paris: { relation: 65, status: 'Peace' },
-                London: { relation: 30, status: 'Tension' },
-                Rome: { relation: 50, status: 'Peace' },
-                Cairo: { relation: 80, status: 'Allied' }
-            },
-            research: [
-                { id: 'steel', name: 'Forged Steel', cost: 150, unlocked: true, desc: 'Increases military troop combat strength by +20%.' },
-                { id: 'banking', name: 'Merchant Banking', cost: 200, unlocked: false, desc: 'Increases yearly gold taxation revenue by +25%.' },
-                { id: 'astrolabe', name: 'Navigational Astrolabe', cost: 250, unlocked: false, desc: 'Speeds up trade route transport and research speed.' }
-            ],
-            buildings: [
-                { id: 'keep', name: 'Royal Keep', cost: { gold: 300, wood: 150 }, level: 2, desc: 'Increases territory defense & tax collection.' },
-                { id: 'farm', name: 'Grain Farm', cost: { gold: 150, wood: 80 }, level: 3, desc: 'Increases yearly food production.' },
-                { id: 'barracks', name: 'Military Barracks', cost: { gold: 250, iron: 100 }, level: 1, desc: 'Allows recruitment of elite regiments.' }
-            ],
-            trades: [
-                { id: 1, from: 'Paris', to: 'Dubai', offer: '100 Gold', request: '150 Food', status: 'Active' }
-            ]
+            gold: 1250,
+            food: 800,
+            wood: 500,
+            army: 300,
+            population: 2400,
+            year: 1250
         };
 
-        // --- PERSISTENCE & MULTIPLAYER ROOMS ---
-        function saveGame() {
-            try {
-                localStorage.setItem('kingdoms_at_war_save', JSON.stringify(gameState));
-                playSound('success');
-                showModal('Game Saved', 'Your kingdom progress and multiplayer state have been successfully saved to local storage.');
-            } catch(e) {
-                showModal('Save Error', 'Unable to save game data.');
+        function updateUI() {
+            document.getElementById('gold-stat').innerText = gameState.gold.toLocaleString();
+            document.getElementById('food-stat').innerText = gameState.food.toLocaleString();
+            document.getElementById('wood-stat').innerText = gameState.wood.toLocaleString();
+            document.getElementById('army-stat').innerText = gameState.army.toLocaleString();
+            document.getElementById('pop-stat').innerText = gameState.population.toLocaleString();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            event.currentTarget.classList.add('active');
+
+            if(tabName === 'map') {
+                setTimeout(drawMap, 50);
             }
         }
 
-        function loadGame() {
-            try {
-                const saved = localStorage.getItem('kingdoms_at_war_save');
-                if (saved) {
-                    gameState = JSON.parse(saved);
-                    document.getElementById('room-code-display').innerText = gameState.roomCode || 'KAW-8842';
-                    renderUI();
-                    showModal('Game Loaded', 'Saved campaign restored successfully.');
-                }
-            } catch(e) { console.error(e); }
+        function recruitTroops() {
+            if (gameState.gold >= 100) {
+                gameState.gold -= 100;
+                gameState.army += 50;
+                updateUI();
+                alert('Successfully recruited 50 soldiers!');
+            } else {
+                alert('Not enough gold!');
+            }
         }
 
-        function showRoomModal() {
-            playSound('click');
-            const modalTitle = document.getElementById('modal-title');
-            const modalMsg = document.getElementById('modal-message');
-            const modalExtra = document.getElementById('modal-extra');
+        function endTurn() {
+            gameState.year++;
+            gameState.gold += 150;
+            gameState.food += 100;
+            updateUI();
+            alert('Year ended. Advanced to ' + gameState.year + ' AD.');
+        }
+
+        function drawMap() {
+            const canvas = document.getElementById('gameCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
             
-            modalTitle.innerText = 'Multiplayer Room Code';
-            modalMsg.innerText = 'Share this unique room code with your friends so they can join your persistent session:';
-            modalExtra.innerHTML = `
-                <div class="flex items-center space-x-2 bg-medieval-dark p-3 rounded-xl border border-medieval-border">
-                    <input type="text" readonly value="${gameState.roomCode}" id="room-code-input" class="w-full bg-transparent text-medieval-gold font-cinzel font-bold text-center text-lg outline-none" />
-                    <button onclick="copyRoomCode()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-medieval-dark font-bold font-cinzel rounded-lg text-xs transition">Copy</button>
-                </div>
-            `;
-            document.getElementById('modal-backdrop').classList.remove('hidden');
+            // Background
+            ctx.fillStyle = '#161b22';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid pattern
+            ctx.strokeStyle = '#30363d';
+            ctx.lineWidth = 1;
+            for(let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for(let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            // Draw Dubai Territory (Science - Gold/Green)
+            ctx.fillStyle = 'rgba(240, 180, 41, 0.3)';
+            ctx.strokeStyle = '#f0b429';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(250, 200, 70, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.fillText('DUBAI (Capital)', 210, 200);
+
+            // Draw Paris Territory (Economy - Blue)
+            ctx.fillStyle = 'rgba(35, 134, 54, 0.3)';
+            ctx.strokeStyle = '#238636';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(550, 200, 70, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('PARIS (Capital)', 515, 200);
         }
 
-        function copyRoomCode() {
-            const copyText = document.getElementById('room-code-input');
-            copyText.select();
-            document.execCommand('copy');
-            playSound('success');
-            alert('Room code copied to clipboard!');
-        }
-
-        // --- TURN PROGRESSION & AI SIMULATION ---
-        function nextTurn() {
-            gameState.year += 1;
-            playSound('success');
-
-            // Economic production for all kingdoms
-            Object.keys(gameState.kingdoms).forEach(key => {
-                const k = gameState.kingdoms[key];
-                k.gold += Math.floor(k.population * 0.15);
-                k.food += Math.floor(k.population * 0.2);
-                k.science += k.spec === 'Science' ? 45 : 25;
-            });
-
-            // Simulate AI expansion & military movement
-            gameState.armies.forEach(army => {
-                if (army.owner !== gameState.activePlayer && Math.random() > 0.6) {
-                    const randomTerritory = gameState.territories[Math.floor(Math.random() * gameState.territories.length)];
-                    army.location = randomTerritory.name;
-                }
-            });
-
-            saveGame();
-            showModal('Year Resolved', `Year ${gameState.year} AD has commenced. AI kingdoms have submitted their simultaneous actions. Taxes collected, crops harvested, and academy research advanced.`);
-            renderUI();
-        }
-
-        // --- MODAL SYSTEM ---
-        function showModal(title, message) {
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-message').innerText = message;
-            document.getElementById('modal-extra').innerHTML = '';
-            document.getElementById('modal-backdrop').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            playSound('click');
-            document.getElementById('modal-backdrop').classList.add('hidden');
-        }
-
-        // Initialize on load
-        window.onload = function() {
-            loadGame();
-            renderUI();
+        window.onload = () => {
+            updateUI();
+            drawMap();
         };
     </script>
 </body>
 </html>
-```
-eof
