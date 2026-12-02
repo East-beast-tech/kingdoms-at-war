@@ -239,11 +239,11 @@
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #0b0f17;
+            background: #131a26;
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
             overflow: hidden;
-            min-height: 420px;
+            min-height: 440px;
         }
 
         canvas {
@@ -349,7 +349,7 @@
     <div id="lobby-screen">
         <div class="lobby-card">
             <h1>Kingdoms at War</h1>
-            <p>Modern-Medieval Strategy & Diplomacy</p>
+            <p>Tactical Medieval Campaign Simulator</p>
             
             <div class="form-group">
                 <label>Player Name</label>
@@ -369,17 +369,17 @@
             <div class="form-group">
                 <label>Game Mode</label>
                 <select id="game-mode-select" class="form-control" onchange="toggleModeOptions()">
-                    <option value="bots">Singleplayer vs AI Bots</option>
+                    <option value="bots">Singleplayer Campaign (AI Bots)</option>
                     <option value="multiplayer">Multiplayer (Room Code)</option>
                 </select>
             </div>
 
             <div class="form-group" id="bot-count-group">
-                <label>Number of AI Opponents</label>
+                <label>Number of Rival Territories</label>
                 <select id="bot-count-select" class="form-control">
-                    <option value="3">3 AI Rival Territories</option>
-                    <option value="5" selected>5 AI Rival Territories</option>
-                    <option value="6">6 AI Rival Territories (Full Map)</option>
+                    <option value="3">3 Rival Provinces</option>
+                    <option value="5" selected>5 Rival Provinces</option>
+                    <option value="6">6 Rival Provinces (Full Map)</option>
                 </select>
             </div>
 
@@ -415,14 +415,14 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - CAMPAIGN MAP</h3>
+                        <h3>THE VALE OF ASTORIA - PARCHMENT TACTICAL MAP</h3>
                         <button class="btn-small" onclick="endTurn()">End Year (<span id="year-num">1250</span> AD)</button>
                     </div>
                     <div class="canvas-container">
-                        <canvas id="worldCanvas" width="950" height="480"></canvas>
+                        <canvas id="worldCanvas" width="980" height="500"></canvas>
                     </div>
                     <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: var(--border-gold);">
-                        Selected Territory: None - Click any illustrated fortress region on the map to inspect or attack.
+                        Selected Territory: None - Click any tactical fortress province on the parchment map to inspect or attack.
                     </div>
                 </div>
 
@@ -449,9 +449,10 @@
             <!-- KINGDOM OVERVIEW TAB -->
             <div id="tab-overview" class="tab-pane">
                 <div class="panel-box">
-                    <h3>Kingdom Administration</h3>
+                    <h3>Kingdom Administration & Perks</h3>
                     <p style="margin-bottom: 10px;"><strong>Capital Territory:</strong> <span id="overview-capital">Valoria</span></p>
                     <p style="margin-bottom: 10px;"><strong>Provinces Controlled:</strong> <span id="overview-territories">1</span> / <span id="total-territories-count">6</span></p>
+                    <p style="margin-bottom: 10px;"><strong>Active Territory Perks:</strong> Capital Income, Regional Resource Bonuses</p>
                     <p style="margin-bottom: 10px;"><strong>Active Infrastructure:</strong> Farms (<span id="count-farms">2</span>), Mills (<span id="count-mills">1</span>), Quarries (<span id="count-quarries">1</span>)</p>
                 </div>
             </div>
@@ -507,7 +508,7 @@
             <div id="tab-campaign" class="tab-pane">
                 <div class="panel-box">
                     <h3>Military Campaign & Conquest</h3>
-                    <p style="margin-bottom: 15px; font-size: 0.85rem; color: var(--text-muted);">Select an illustrated fortress on the World Map tab, then launch an invasion assault here.</p>
+                    <p style="margin-bottom: 15px; font-size: 0.85rem; color: var(--text-muted);">Select a province on the Parchment Map tab, then launch an invasion assault here.</p>
                     <p id="campaign-target-info" style="font-size: 0.95rem; color: var(--border-gold); margin-bottom: 15px;">Target: None Selected</p>
                     <button class="btn-small" style="background: var(--accent-red); color: #fff; padding: 12px 20px; font-size: 0.95rem;" onclick="launchInvasion()">Launch Invasion Assault</button>
                 </div>
@@ -524,7 +525,7 @@
         </div>
 
         <sidebar>
-            <button class="nav-btn active" onclick="switchTab('map')">🗺️ World Map</button>
+            <button class="nav-btn active" onclick="switchTab('map')">🗺️ Tactical Map</button>
             <button class="nav-btn" onclick="switchTab('overview')">👑 Kingdom</button>
             <button class="nav-btn" onclick="switchTab('military')">⚔️ Recruitment</button>
             <button class="nav-btn" onclick="switchTab('construction')">🏗️ Construction</button>
@@ -581,49 +582,52 @@
             document.getElementById('display-mode').innerText = mode === 'bots' ? 'AI Campaign' : `Room: ${gameState.roomCode}`;
             document.getElementById('overview-capital').innerText = realm;
 
-            generateIllustratedMap();
+            generateIllustratedTacticalMap();
 
             document.getElementById('lobby-screen').classList.add('hidden');
-            setTimeout(drawWorldMap, 50);
+            setTimeout(drawTacticalMap, 50);
         }
 
-        function generateIllustratedMap() {
+        function generateIllustratedTacticalMap() {
             let botCount = parseInt(document.getElementById('bot-count-select').value);
             
+            // Unique territory types with custom perks
             territories = [
                 {
                     id: 0,
                     name: gameState.realm,
+                    type: "Capital Fortress",
+                    perk: "+100 Gold & Food Yearly",
                     owner: "player",
                     x: 180,
-                    y: 220,
+                    y: 240,
                     color: "#d4af37",
                     garrison: gameState.army,
-                    icon: "🏰",
-                    desc: "Player Capital Stronghold"
+                    banner: "⚜️ CAPITAL"
                 }
             ];
 
             let botTemplates = [
-                { name: "Ironhold Bastion", x: 380, y: 130, garrison: 450, icon: "🛡️" },
-                { name: "Eldoria Farmlands", x: 580, y: 240, garrison: 380, icon: "🌾" },
-                { name: "Oakdale Timberlands", x: 280, y: 370, garrison: 410, icon: "🌲" },
-                { name: "Havenport Harbor", x: 750, y: 150, garrison: 520, icon: "⚓" },
-                { name: "Wilderness Keep", x: 780, y: 360, garrison: 650, icon: "⚔️" },
-                { name: "Stormgarde Peaks", x: 500, y: 400, garrison: 590, icon: "⛰️" }
+                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 400, y: 130, garrison: 450, banner: "🛡️ KEEP" },
+                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 620, y: 220, garrison: 380, banner: "🌾 FARMS" },
+                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 260, y: 390, garrison: 410, banner: "🌲 WOODS" },
+                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 800, y: 150, garrison: 520, banner: "⚓ PORT" },
+                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 830, y: 380, garrison: 650, banner: "⚔️ FRONTIER" },
+                { name: "Stormgarde Peaks", type: "Mountain Stronghold", perk: "+90 Stone Production", x: 520, y: 410, garrison: 590, banner: "⛰️ PEAKS" }
             ];
 
             for (let i = 0; i < Math.min(botCount, botTemplates.length); i++) {
                 territories.push({
                     id: i + 1,
                     name: botTemplates[i].name,
+                    type: botTemplates[i].type,
+                    perk: botTemplates[i].perk,
                     owner: "ai",
                     x: botTemplates[i].x,
                     y: botTemplates[i].y,
                     color: "#f85149",
                     garrison: botTemplates[i].garrison,
-                    icon: botTemplates[i].icon,
-                    desc: "Rival Territory Outpost"
+                    banner: botTemplates[i].banner
                 });
             }
 
@@ -657,7 +661,7 @@
             event && event.currentTarget && event.currentTarget.classList.add('active');
 
             if(tabName === 'map') {
-                setTimeout(drawWorldMap, 50);
+                setTimeout(drawTacticalMap, 50);
             }
         }
 
@@ -695,8 +699,14 @@
 
         function endTurn() {
             gameState.year++;
-            gameState.gold += 200 + (gameState.farms * 40);
-            gameState.food += 150 + (gameState.farms * 60);
+            
+            // Calculate resource income plus territorial perks
+            let ownedTerritories = territories.filter(t => t.owner === 'player');
+            let bonusGold = ownedTerritories.length * 35;
+            let bonusFood = ownedTerritories.some(t => t.name.includes("Eldoria")) ? 120 : 0;
+
+            gameState.gold += 200 + (gameState.farms * 40) + bonusGold;
+            gameState.food += 150 + (gameState.farms * 60) + bonusFood;
             gameState.wood += 100 + (gameState.mills * 50);
             gameState.stone += 80 + (gameState.quarries * 40);
             gameState.population += 120;
@@ -708,13 +718,13 @@
             });
 
             updateUI();
-            drawWorldMap();
-            alert(`Year ended! Advanced to ${gameState.year} AD. AI territories reinforced their garrisons.`);
+            drawTacticalMap();
+            alert(`Year ended! Advanced to ${gameState.year} AD. Territorial perks and resources collected.`);
         }
 
         function launchInvasion() {
             if (!selectedTerritory) {
-                alert('Please select a target territory on the world map.');
+                alert('Please select a target territory on the tactical map.');
                 return;
             }
             if (selectedTerritory.owner === 'player') {
@@ -731,8 +741,8 @@
                 if (playerTerritory) playerTerritory.garrison = gameState.army;
 
                 updateUI();
-                drawWorldMap();
-                alert(`Victory! Your forces successfully conquered ${selectedTerritory.name}!`);
+                drawTacticalMap();
+                alert(`Victory! Your forces successfully conquered ${selectedTerritory.name} and claimed its perks!`);
             } else {
                 gameState.army = Math.max(0, gameState.army - 80);
                 updateUI();
@@ -742,20 +752,20 @@
 
         function updateSelectedInfo() {
             if (!selectedTerritory) return;
-            document.getElementById('territory-details').innerHTML = `Selected Territory: <strong>${selectedTerritory.name}</strong> (Owner: ${selectedTerritory.owner.toUpperCase()}, Garrison Strength: ${selectedTerritory.garrison})`;
-            document.getElementById('campaign-target-info').innerHTML = `Target: ${selectedTerritory.name} (Garrison: ${selectedTerritory.garrison})`;
+            document.getElementById('territory-details').innerHTML = `Selected Province: <strong>${selectedTerritory.name}</strong> (${selectedTerritory.type}) | Perk: <em>${selectedTerritory.perk}</em> | Owner: ${selectedTerritory.owner.toUpperCase()} | Garrison: ${selectedTerritory.garrison}`;
+            document.getElementById('campaign-target-info').innerHTML = `Target: ${selectedTerritory.name} (${selectedTerritory.type}) - Garrison: ${selectedTerritory.garrison}`;
         }
 
-        function drawWorldMap() {
+        function drawTacticalMap() {
             const canvas = document.getElementById('worldCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // Rich parchment fantasy map background
+            // Parchment-style tactical board background
             ctx.fillStyle = '#0f141d';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw decorative map grid lines & terrain contours
+            // Draw decorative cartography grid & vintage compass lines
             ctx.strokeStyle = '#1b2638';
             ctx.lineWidth = 1.5;
             for(let x = 0; x < canvas.width; x += 60) {
@@ -765,9 +775,10 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Draw connection paths between territories
+            // Draw winding stone trade roads between provinces
             ctx.strokeStyle = '#32445e';
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 4;
+            ctx.setLineDash([6, 4]);
             for(let i = 0; i < territories.length; i++) {
                 for(let j = i + 1; j < territories.length; j++) {
                     ctx.beginPath();
@@ -776,44 +787,49 @@
                     ctx.stroke();
                 }
             }
+            ctx.setLineDash([]); // Reset line dash
 
-            // Draw illustrated territory nodes (castles/fortresses instead of simple circles)
+            // Draw illustrated tactical stronghold cards
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
 
-                // Outer aura glow if selected
                 if (isSelected) {
                     ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
                     ctx.beginPath();
-                    ctx.arc(t.x, t.y, 50, 0, Math.PI * 2);
+                    ctx.arc(t.x, t.y, 55, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
-                // Fortress card base box
+                // Card panel background
                 ctx.fillStyle = '#17212f';
                 ctx.strokeStyle = isSelected ? '#ffffff' : t.color;
                 ctx.lineWidth = isSelected ? 3 : 2;
                 ctx.beginPath();
-                ctx.roundRect(t.x - 55, t.y - 32, 110, 64, 8);
+                ctx.roundRect(t.x - 65, t.y - 36, 130, 72, 8);
                 ctx.fill();
                 ctx.stroke();
 
-                // Icon & Title
-                ctx.font = '20px sans-serif';
+                // Banner & Title
+                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.font = 'bold 10px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(t.icon, t.x, t.y - 8);
+                ctx.fillText(t.banner, t.x, t.y - 20);
 
                 ctx.fillStyle = '#f0f6fc';
                 ctx.font = 'bold 11px sans-serif';
-                ctx.fillText(t.name, t.x, t.y + 10);
+                ctx.fillText(t.name, t.x, t.y - 4);
 
-                ctx.font = '10px sans-serif';
-                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#8b949e';
-                ctx.fillText(`Def: ${t.garrison}`, t.x, t.y + 24);
+                ctx.fillStyle = '#8b949e';
+                ctx.font = '9px sans-serif';
+                ctx.fillText(t.type, t.x, t.y + 10);
+
+                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText(`Def: ${t.garrison}`, t.x, t.y + 25);
             });
         }
 
-        // Handle canvas clicks on illustrated fortress cards
+        // Handle clicks on tactical stronghold cards
         document.getElementById('worldCanvas').addEventListener('click', function(event) {
             const rect = this.getBoundingClientRect();
             const scaleX = this.width / rect.width;
@@ -822,10 +838,10 @@
             const clickY = (event.clientY - rect.top) * scaleY;
 
             territories.forEach(t => {
-                if (clickX >= t.x - 55 && clickX <= t.x + 55 && clickY >= t.y - 32 && clickY <= t.y + 32) {
+                if (clickX >= t.x - 65 && clickX <= t.x + 65 && clickY >= t.y - 36 && clickY <= t.y + 36) {
                     selectedTerritory = t;
                     updateSelectedInfo();
-                    drawWorldMap();
+                    drawTacticalMap();
                 }
             });
         });
