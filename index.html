@@ -374,13 +374,28 @@
             </div>
 
             <div class="form-group">
+                <label>Game Mode</label>
+                <select id="game-mode-select" class="form-control" onchange="toggleModeOptions()">
+                    <option value="bots">Singleplayer Campaign (AI Bots)</option>
+                    <option value="multiplayer">Multiplayer (Joinable Room Code)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="bot-count-group">
                 <label>Number of Rival AI Opponents</label>
                 <select id="bot-count-select" class="form-control">
                     <option value="1">1 Rival Bot</option>
                     <option value="2">2 Rival Bots</option>
+                    <option value="3">3 Rival Bots</option>
                     <option value="4" selected>4 Rival Bots</option>
+                    <option value="5">5 Rival Bots</option>
                     <option value="6">6 Rival Bots (Full Map)</option>
                 </select>
+            </div>
+
+            <div class="form-group hidden" id="room-code-group">
+                <label>Room Code (Share with Friends)</label>
+                <input type="text" id="room-code-input" class="form-control" value="KAW-8842">
             </div>
 
             <button class="btn-gold" onclick="enterGame()">Enter Realm</button>
@@ -391,7 +406,7 @@
     <header>
         <div class="header-title">
             <h2 id="display-kingdom">KINGDOM OF VALORIA</h2>
-            <span>Ruler: <strong id="display-ruler">Lord Commander</strong> | Year: <strong id="stat-year">1250</strong> AD</span>
+            <span>Ruler: <strong id="display-ruler">Lord Commander</strong> | Mode: <strong id="display-mode">AI Campaign</strong> | Year: <strong id="stat-year">1250</strong> AD</span>
         </div>
         <div class="stats-bar">
             <div class="stat">🪙 <span id="stat-gold">1,450</span></div>
@@ -563,6 +578,8 @@
         let gameState = {
             playerName: "Lord Commander",
             realm: "Valoria",
+            mode: "bots",
+            roomCode: "KAW-8842",
             gold: 1450,
             food: 920,
             wood: 600,
@@ -581,11 +598,27 @@
         let selectedTerritory = null;
         let gameLogs = ["Year 1250: Realm established. Welcome, Lord Commander!"];
 
+        function toggleModeOptions() {
+            const mode = document.getElementById('game-mode-select').value;
+            if (mode === 'bots') {
+                document.getElementById('bot-count-group').classList.remove('hidden');
+                document.getElementById('room-code-group').classList.add('hidden');
+            } else {
+                document.getElementById('bot-count-group').classList.add('hidden');
+                document.getElementById('room-code-group').classList.remove('hidden');
+            }
+        }
+
         function enterGame() {
             const name = document.getElementById('player-name-input').value.trim();
             const realm = document.getElementById('realm-select').value;
+            const mode = document.getElementById('game-mode-select').value;
+            const room = document.getElementById('room-code-input').value.trim();
+
             if (name) gameState.playerName = name;
             gameState.realm = realm;
+            gameState.mode = mode;
+            if (room) gameState.roomCode = room;
 
             // Apply starting bonuses based on chosen realm specialty
             if (realm === 'Ironhold') {
@@ -607,6 +640,7 @@
 
             document.getElementById('display-kingdom').innerText = `KINGDOM OF ${realm.toUpperCase()}`;
             document.getElementById('display-ruler').innerText = gameState.playerName;
+            document.getElementById('display-mode').innerText = mode === 'bots' ? 'AI Campaign' : `Room: ${gameState.roomCode}`;
             document.getElementById('overview-capital').innerText = realm;
 
             generateMap();
@@ -615,7 +649,7 @@
         }
 
         function generateMap() {
-            let botCount = parseInt(document.getElementById('bot-count-select').value);
+            let botCount = gameState.mode === 'bots' ? parseInt(document.getElementById('bot-count-select').value) : 4;
             
             territories = [
                 { id: 0, name: gameState.realm, type: "Capital", owner: "player", x: 200, y: 220, garrison: gameState.army, banner: "⚜️ CAPITAL" }
