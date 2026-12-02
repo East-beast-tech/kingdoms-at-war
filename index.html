@@ -414,14 +414,14 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - ILLUSTRATED TACTICAL MAP</h3>
+                        <h3>THE VALE OF ASTORIA - TABLETOP TACTICAL MAP</h3>
                         <button class="btn-small" onclick="endTurn()">End Year (<span id="year-num">1250</span> AD)</button>
                     </div>
                     <div class="canvas-container">
                         <canvas id="worldCanvas" width="980" height="500"></canvas>
                     </div>
                     <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: #5a4210;">
-                        Selected Territory: None - Click any illustrated castle on the map to inspect or attack.
+                        Selected Territory: None - Click any illustrated castle card on the map to inspect or attack.
                     </div>
                 </div>
 
@@ -626,18 +626,17 @@
                     x: 180,
                     y: 240,
                     garrison: gameState.army,
-                    banner: "⚜️ CAPITAL",
-                    castleStyle: "capital"
+                    banner: "⚜️ CAPITAL"
                 }
             ];
 
             let botTemplates = [
-                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 400, y: 130, garrison: 450, banner: "🛡️ KEEP", castleStyle: "keep" },
-                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 620, y: 220, garrison: 380, banner: "🌾 FARMS", castleStyle: "farm" },
-                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 260, y: 390, garrison: 410, banner: "🌲 WOODS", castleStyle: "forest" },
-                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 800, y: 150, garrison: 520, banner: "⚓ PORT", castleStyle: "port" },
-                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 830, y: 380, garrison: 650, banner: "⚔️ FRONTIER", castleStyle: "outpost" },
-                { name: "Stormgarde Peaks", type: "Mountain Stronghold", perk: "+90 Stone Production", x: 520, y: 410, garrison: 590, banner: "⛰️ PEAKS", castleStyle: "mountain" }
+                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 400, y: 130, garrison: 450, banner: "🛡️ KEEP" },
+                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 620, y: 220, garrison: 380, banner: "🌾 FARMS" },
+                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 260, y: 390, garrison: 410, banner: "🌲 WOODS" },
+                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 800, y: 150, garrison: 520, banner: "⚓ PORT" },
+                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 830, y: 380, garrison: 650, banner: "⚔️ FRONTIER" },
+                { name: "Stormgarde Peaks", type: "Mountain Stronghold", perk: "+90 Stone Production", x: 520, y: 410, garrison: 590, banner: "⛰️ PEAKS" }
             ];
 
             for (let i = 0; i < Math.min(botCount, botTemplates.length); i++) {
@@ -650,8 +649,7 @@
                     x: botTemplates[i].x,
                     y: botTemplates[i].y,
                     garrison: botTemplates[i].garrison,
-                    banner: botTemplates[i].banner,
-                    castleStyle: botTemplates[i].castleStyle
+                    banner: botTemplates[i].banner
                 });
             }
 
@@ -804,29 +802,7 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // 3. Procedural Mountain Range (Top Right)
-            ctx.fillStyle = '#7a6f5d';
-            ctx.strokeStyle = '#3d362c';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(700, 110); ctx.lineTo(740, 50); ctx.lineTo(790, 110);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-
-            ctx.beginPath();
-            ctx.moveTo(750, 110); ctx.lineTo(800, 40); ctx.lineTo(850, 110);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-
-            // 4. Procedural Pine Forest (Bottom Left)
-            ctx.fillStyle = '#4a6b41';
-            ctx.strokeStyle = '#233320';
-            ctx.lineWidth = 1.5;
-            for(let fx = 100; fx <= 220; fx += 35) {
-                ctx.beginPath();
-                ctx.moveTo(fx, 430); ctx.lineTo(fx + 15, 380); ctx.lineTo(fx + 30, 430);
-                ctx.closePath(); ctx.fill(); ctx.stroke();
-            }
-
-            // 5. Winding Stone Trade Roads Connecting Territories
+            // 3. Winding Stone Trade Roads Connecting Territories
             ctx.strokeStyle = '#7c6a53';
             ctx.lineWidth = 4;
             ctx.setLineDash([8, 5]);
@@ -840,7 +816,7 @@
             }
             ctx.setLineDash([]); // Reset line dash
 
-            // 6. Illustrated Castle & Stronghold Cards
+            // 4. Illustrated Castle & Stronghold Cards
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
 
@@ -860,12 +836,12 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // Draw Illustrated Castle Icon representation based on castleStyle
+                // Draw Illustrated Castle Icon
                 ctx.fillStyle = t.owner === 'player' ? "#b8860b" : "#8b4513";
-                ctx.fillRect(t.x - 14, t.y - 32, 28, 22); // Castle base
+                ctx.fillRect(t.x - 14, t.y - 32, 28, 22); 
                 ctx.fillStyle = "#d4af37";
-                ctx.fillRect(t.x - 18, t.y - 38, 8, 8); // Left tower
-                ctx.fillRect(t.x + 10, t.y - 38, 8, 8); // Right tower
+                ctx.fillRect(t.x - 18, t.y - 38, 8, 8); 
+                ctx.fillRect(t.x + 10, t.y - 38, 8, 8); 
 
                 // Banner text
                 ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
