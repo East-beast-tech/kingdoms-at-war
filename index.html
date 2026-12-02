@@ -55,7 +55,7 @@
             border: 2px solid var(--border-gold);
             border-radius: 12px;
             padding: 25px;
-            width: 450px;
+            width: 480px;
             box-shadow: 0 16px 50px rgba(0,0,0,0.9);
             text-align: center;
         }
@@ -238,11 +238,11 @@
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #f3e9cb;
+            background: #111822;
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
             overflow: hidden;
-            min-height: 440px;
+            min-height: 460px;
         }
 
         canvas {
@@ -348,7 +348,7 @@
     <div id="lobby-screen">
         <div class="lobby-card">
             <h1>Kingdoms at War</h1>
-            <p>Illustrated Tactical Medieval Campaign</p>
+            <p>High-Fidelity Medieval Tabletop Campaign</p>
             
             <div class="form-group">
                 <label>Player Name</label>
@@ -356,12 +356,14 @@
             </div>
 
             <div class="form-group">
-                <label>Select Realm Specialty</label>
+                <label>Select Starting Realm (6 Options)</label>
                 <select id="realm-select" class="form-control">
                     <option value="Valoria">Valoria (Balanced Capital)</option>
                     <option value="Ironhold">Ironhold (Strong Military & Garrison)</option>
                     <option value="Eldoria">Eldoria (Farming & Food Abundance)</option>
                     <option value="Oakdale">Oakdale (Timber & Lumber Mastery)</option>
+                    <option value="Havenport">Havenport (Coastal Maritime Trade Hub)</option>
+                    <option value="Stormgarde">Stormgarde (Mountain Fortress & Stone Wealth)</option>
                 </select>
             </div>
 
@@ -414,14 +416,14 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - TABLETOP TACTICAL MAP</h3>
+                        <h3>THE VALE OF ASTORIA - ILLUSTRATED TABLETOP MAP</h3>
                         <button class="btn-small" onclick="endTurn()">End Year (<span id="year-num">1250</span> AD)</button>
                     </div>
                     <div class="canvas-container">
-                        <canvas id="worldCanvas" width="980" height="500"></canvas>
+                        <canvas id="worldCanvas" width="980" height="520"></canvas>
                     </div>
-                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: #5a4210;">
-                        Selected Territory: None - Click any illustrated castle card on the map to inspect or attack.
+                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: var(--border-gold);">
+                        Selected Territory: None - Click any illustrated castle banner on the map to inspect or attack.
                     </div>
                 </div>
 
@@ -448,7 +450,7 @@
             <!-- KINGDOM OVERVIEW TAB -->
             <div id="tab-overview" class="tab-pane">
                 <div class="panel-box">
-                    <h3>Kingdom Administration & Development</h3>
+                    <h3>Kingdom Administration & Developments</h3>
                     <p style="margin-bottom: 10px;"><strong>Capital Territory:</strong> <span id="overview-capital">Valoria</span></p>
                     <p style="margin-bottom: 10px;"><strong>Provinces Controlled:</strong> <span id="overview-territories">1</span> / <span id="total-territories-count">6</span></p>
                     <p style="margin-bottom: 10px;"><strong>Active Developments:</strong> Farms (<span id="count-farms">2</span>), Mills (<span id="count-mills">1</span>), Quarries (<span id="count-quarries">1</span>), Iron Mines (<span id="count-mines">0</span>), Watchtowers (<span id="count-towers">0</span>), Trading Posts (<span id="count-markets">0</span>)</p>
@@ -580,6 +582,14 @@
         let territories = [];
         let selectedTerritory = null;
 
+        // Load illustrated medieval map background image
+        let mapBgImage = new Image();
+        mapBgImage.crossOrigin = "anonymous";
+        mapBgImage.src = "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?auto=format&fit=crop&w=1200&q=80";
+        mapBgImage.onload = function() {
+            drawIllustratedMap();
+        };
+
         function toggleModeOptions() {
             const mode = document.getElementById('game-mode-select').value;
             if (mode === 'bots') {
@@ -601,6 +611,24 @@
             gameState.realm = realm;
             gameState.mode = mode;
             if (room) gameState.roomCode = room;
+
+            // Apply starting bonuses based on chosen realm specialty
+            if (realm === 'Ironhold') {
+                gameState.army = 700;
+                gameState.stone = 550;
+            } else if (realm === 'Eldoria') {
+                gameState.food = 1500;
+                gameState.farms = 4;
+            } else if (realm === 'Oakdale') {
+                gameState.wood = 950;
+                gameState.mills = 3;
+            } else if (realm === 'Havenport') {
+                gameState.gold = 2100;
+                gameState.markets = 2;
+            } else if (realm === 'Stormgarde') {
+                gameState.stone = 800;
+                gameState.quarries = 3;
+            }
 
             document.getElementById('display-kingdom').innerText = `KINGDOM OF ${realm.toUpperCase()}`;
             document.getElementById('display-ruler').innerText = gameState.playerName;
@@ -631,12 +659,12 @@
             ];
 
             let botTemplates = [
-                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 400, y: 130, garrison: 450, banner: "🛡️ KEEP" },
-                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 620, y: 220, garrison: 380, banner: "🌾 FARMS" },
-                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 260, y: 390, garrison: 410, banner: "🌲 WOODS" },
-                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 800, y: 150, garrison: 520, banner: "⚓ PORT" },
-                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 830, y: 380, garrison: 650, banner: "⚔️ FRONTIER" },
-                { name: "Stormgarde Peaks", type: "Mountain Stronghold", perk: "+90 Stone Production", x: 520, y: 410, garrison: 590, banner: "⛰️ PEAKS" }
+                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 420, y: 130, garrison: 450, banner: "🛡️ KEEP" },
+                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 650, y: 230, garrison: 380, banner: "🌾 FARMS" },
+                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 260, y: 400, garrison: 410, banner: "🌲 WOODS" },
+                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 820, y: 150, garrison: 520, banner: "⚓ PORT" },
+                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 840, y: 390, garrison: 650, banner: "⚔️ FRONTIER" },
+                { name: "Stormgarde Peaks", type: "Mountain Stronghold", perk: "+90 Stone Production", x: 530, y: 420, garrison: 590, banner: "⛰️ PEAKS" }
             ];
 
             for (let i = 0; i < Math.min(botCount, botTemplates.length); i++) {
@@ -788,24 +816,25 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // 1. Warm Hand-Drawn Parchment Background
-            ctx.fillStyle = '#f3e9cb';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // 2. Subtle Cartography Grid
-            ctx.strokeStyle = '#e2d3ab';
-            ctx.lineWidth = 1;
-            for(let x = 0; x < canvas.width; x += 50) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for(let y = 0; y < canvas.height; y += 50) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            // Draw rich illustrated parchment texture map background image
+            if (mapBgImage.complete && mapBgImage.naturalWidth !== 0) {
+                ctx.globalAlpha = 0.45;
+                ctx.drawImage(mapBgImage, 0, 0, canvas.width, canvas.height);
+                ctx.globalAlpha = 1.0;
+            } else {
+                ctx.fillStyle = '#221a11';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
 
-            // 3. Winding Stone Trade Roads Connecting Territories
-            ctx.strokeStyle = '#7c6a53';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([8, 5]);
+            // Draw vintage cartography border frame
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+            // Draw winding gold-accented trade roads between territories
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 4]);
             for(let i = 0; i < territories.length; i++) {
                 for(let j = i + 1; j < territories.length; j++) {
                     ctx.beginPath();
@@ -816,53 +845,52 @@
             }
             ctx.setLineDash([]); // Reset line dash
 
-            // 4. Illustrated Castle & Stronghold Cards
+            // Draw detailed illustrated tabletop castle cards for each territory
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
 
                 if (isSelected) {
-                    ctx.fillStyle = 'rgba(212, 175, 55, 0.35)';
+                    ctx.fillStyle = 'rgba(212, 175, 55, 0.4)';
                     ctx.beginPath();
-                    ctx.arc(t.x, t.y, 65, 0, Math.PI * 2);
+                    ctx.arc(t.x, t.y, 70, 0, Math.PI * 2);
                     ctx.fill();
                 }
 
-                // Card Background (Parchment Paper Look)
-                ctx.fillStyle = "#fff8e7";
-                ctx.strokeStyle = t.owner === 'player' ? "#b8860b" : "#4a3525";
+                // Detailed Tabletop Card Box
+                ctx.fillStyle = "#1e1812";
+                ctx.strokeStyle = isSelected ? "#ffffff" : (t.owner === 'player' ? "#d4af37" : "#8b4513");
                 ctx.lineWidth = isSelected ? 3.5 : 2;
                 ctx.beginPath();
-                ctx.roundRect(t.x - 70, t.y - 42, 140, 84, 8);
+                ctx.roundRect(t.x - 72, t.y - 45, 144, 90, 8);
                 ctx.fill();
                 ctx.stroke();
 
-                // Draw Illustrated Castle Icon
-                ctx.fillStyle = t.owner === 'player' ? "#b8860b" : "#8b4513";
-                ctx.fillRect(t.x - 14, t.y - 32, 28, 22); 
-                ctx.fillStyle = "#d4af37";
-                ctx.fillRect(t.x - 18, t.y - 38, 8, 8); 
-                ctx.fillRect(t.x + 10, t.y - 38, 8, 8); 
+                // Illustrated Castle Art representation inside card
+                ctx.fillStyle = t.owner === 'player' ? "#d4af37" : "#a52a2a";
+                ctx.fillRect(t.x - 16, t.y - 32, 32, 22); // Main keep
+                ctx.fillRect(t.x - 22, t.y - 38, 10, 10); // Left tower
+                ctx.fillRect(t.x + 12, t.y - 38, 10, 10); // Right tower
 
                 // Banner text
-                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
-                ctx.font = 'bold 9px sans-serif';
+                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.font = 'bold 10px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(t.banner, t.x, t.y - 8);
 
                 // Territory Title
-                ctx.fillStyle = '#2c221e';
-                ctx.font = 'bold 10px sans-serif';
-                ctx.fillText(t.name, t.x, t.y + 4);
+                ctx.fillStyle = '#f0f6fc';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText(t.name, t.x, t.y + 6);
 
                 // Subtitle / Type
-                ctx.fillStyle = '#635244';
+                ctx.fillStyle = '#8b949e';
                 ctx.font = '9px sans-serif';
-                ctx.fillText(t.type, t.x, t.y + 18);
+                ctx.fillText(t.type, t.x, t.y + 20);
 
                 // Garrison Strength
-                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
+                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
                 ctx.font = 'bold 10px sans-serif';
-                ctx.fillText(`Def: ${t.garrison}`, t.x, t.y + 32);
+                ctx.fillText(`Garrison: ${t.garrison}`, t.x, t.y + 36);
             });
         }
 
@@ -875,7 +903,7 @@
             const clickY = (event.clientY - rect.top) * scaleY;
 
             territories.forEach(t => {
-                if (clickX >= t.x - 70 && clickX <= t.x + 70 && clickY >= t.y - 42 && clickY <= t.y + 42) {
+                if (clickX >= t.x - 72 && clickX <= t.x + 72 && clickY >= t.y - 45 && clickY <= t.y + 45) {
                     selectedTerritory = t;
                     updateSelectedInfo();
                     drawIllustratedMap();
