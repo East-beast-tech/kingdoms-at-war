@@ -41,7 +41,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: linear-gradient(rgba(20, 16, 12, 0.9), rgba(20, 16, 12, 0.98)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
+            background: #14100c;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -241,7 +241,7 @@
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #f3e9cb;
+            background: #f5ebce;
             border: 1px solid var(--border-gold);
             border-radius: 6px;
             overflow: hidden;
@@ -602,14 +602,6 @@
         let selectedTerritory = null;
         let gameLogs = ["Year 1250: Realm established. Welcome, Lord Commander!"];
 
-        // Load exact reference tabletop parchment map image as background
-        let mapBgImage = new Image();
-        mapBgImage.crossOrigin = "anonymous";
-        mapBgImage.src = "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?auto=format&fit=crop&w=1200&q=80";
-        mapBgImage.onload = function() {
-            drawMap();
-        };
-
         function toggleModeOptions() {
             const mode = document.getElementById('game-mode-select').value;
             if (mode === 'bots') {
@@ -663,7 +655,7 @@
         function generateMap() {
             let botCount = gameState.mode === 'bots' ? parseInt(document.getElementById('bot-count-select').value) : 4;
             
-            // Coordinates mapped precisely to match the card locations in the reference image
+            // Coordinates matched precisely to the reference tabletop card layout
             territories = [
                 { id: 0, name: gameState.realm, type: "Capital", owner: "player", x: 290, y: 260, garrison: gameState.army, banner: "⚜️ CAPITAL" }
             ];
@@ -868,16 +860,22 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // 1. Draw reference background map image
-            if (mapBgImage.complete && mapBgImage.naturalWidth !== 0) {
-                ctx.drawImage(mapBgImage, 0, 0, canvas.width, canvas.height);
-            } else {
-                ctx.fillStyle = '#f3e9cb';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // 1. Draw solid authentic parchment background color
+            ctx.fillStyle = '#f3e9cb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Draw subtle cartography grid lines
+            ctx.strokeStyle = '#e2d3ab';
+            ctx.lineWidth = 1;
+            for(let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for(let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // 2. Winding Gold-Dashed Trade Roads connecting card positions
-            ctx.strokeStyle = '#ffd700';
+            // 3. Winding Gold-Dashed Trade Roads connecting card positions
+            ctx.strokeStyle = '#d4af37';
             ctx.lineWidth = 3;
             ctx.setLineDash([8, 6]);
             for(let i = 0; i < territories.length; i++) {
@@ -890,7 +888,7 @@
             }
             ctx.setLineDash([]);
 
-            // 3. Interactive Castle Cards placed directly over the reference background card positions
+            // 4. Interactive Castle Cards with gold player outline and red enemy bot outline
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
                 let cardWidth = 110;
@@ -900,22 +898,22 @@
 
                 if (isSelected) {
                     ctx.shadowColor = '#d4af37';
-                    ctx.shadowBlur = 22;
-                    ctx.strokeStyle = '#d4af37'; // Glowing Gold Outline for selected/player
+                    ctx.shadowBlur = 20;
+                    ctx.strokeStyle = '#d4af37';
                     ctx.lineWidth = 4;
                 } else if (t.owner === 'player') {
-                    ctx.shadowColor = 'rgba(212, 175, 55, 0.5)';
-                    ctx.shadowBlur = 12;
-                    ctx.strokeStyle = '#d4af37'; // Gold Outline for player
+                    ctx.shadowColor = 'rgba(212, 175, 55, 0.4)';
+                    ctx.shadowBlur = 10;
+                    ctx.strokeStyle = '#b8860b'; // Gold Outline for player
                     ctx.lineWidth = 3;
                 } else {
-                    ctx.shadowColor = 'rgba(248, 81, 73, 0.6)';
-                    ctx.shadowBlur = 12;
-                    ctx.strokeStyle = '#f85149'; // Red Outline for enemy bots
+                    ctx.shadowColor = 'rgba(165, 42, 42, 0.5)';
+                    ctx.shadowBlur = 10;
+                    ctx.strokeStyle = '#a52a2a'; // Red Outline for enemy bots
                     ctx.lineWidth = 3;
                 }
 
-                ctx.fillStyle = '#1c2636';
+                ctx.fillStyle = '#fff8e8';
                 ctx.beginPath();
                 ctx.roundRect(x, y, cardWidth, cardHeight, 6);
                 ctx.fill();
@@ -923,7 +921,7 @@
                 ctx.shadowBlur = 0;
 
                 // Header Banner inside card
-                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#30363d';
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#635244';
                 ctx.beginPath();
                 ctx.roundRect(x + 3, y + 3, cardWidth - 6, 18, [5, 5, 0, 0]);
                 ctx.fill();
@@ -934,11 +932,11 @@
                 ctx.fillText(t.banner, t.x, y + 15);
 
                 // Title & Garrison Text
-                ctx.fillStyle = '#f0f6fc';
+                ctx.fillStyle = '#2c221e';
                 ctx.font = 'bold 9px sans-serif';
                 ctx.fillText(t.name, t.x, y + 42);
 
-                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
                 ctx.font = 'bold 8px sans-serif';
                 ctx.fillText(`Def: ${t.garrison}`, t.x, y + 58);
             });
