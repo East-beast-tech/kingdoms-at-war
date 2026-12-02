@@ -6,11 +6,11 @@
     <title>Kingdoms at War</title>
     <style>
         :root {
-            --bg-dark: #070a0e;
-            --bg-panel: #111720;
-            --bg-card: #1a2330;
+            --bg-dark: #0b0f15;
+            --bg-panel: #141c28;
+            --bg-card: #1c2636;
             --border-gold: #d4af37;
-            --border-subtle: #2a3a50;
+            --border-subtle: #2d3f59;
             --text-light: #f0f6fc;
             --text-muted: #8b949e;
             --accent-gold: #f1e05a;
@@ -41,7 +41,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: linear-gradient(rgba(7, 10, 14, 0.85), rgba(7, 10, 14, 0.95)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
+            background: linear-gradient(rgba(11, 15, 21, 0.88), rgba(11, 15, 21, 0.96)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -54,9 +54,9 @@
             background: var(--bg-panel);
             border: 2px solid var(--border-gold);
             border-radius: 12px;
-            padding: 25px;
+            padding: 28px;
             width: 480px;
-            box-shadow: 0 16px 50px rgba(0,0,0,0.9);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.95);
             text-align: center;
         }
 
@@ -206,7 +206,7 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
-            background: radial-gradient(circle at center, #111720 0%, #070a0e 100%);
+            background: radial-gradient(circle at center, #141c28 0%, #0b0f15 100%);
         }
 
         .map-wrapper {
@@ -238,11 +238,11 @@
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #f3e9cb;
+            background: #111822;
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
             overflow: hidden;
-            min-height: 460px;
+            min-height: 480px;
         }
 
         canvas {
@@ -348,7 +348,7 @@
     <div id="lobby-screen">
         <div class="lobby-card">
             <h1>Kingdoms at War</h1>
-            <p>High-Fidelity Medieval Tabletop Campaign</p>
+            <p>Modern-Medieval Tabletop Campaign</p>
             
             <div class="form-group">
                 <label>Player Name</label>
@@ -416,13 +416,13 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - HAND-DRAWN PARCHMENT MAP</h3>
+                        <h3>THE VALE OF ASTORIA - TABLETOP TACTICAL MAP</h3>
                         <button class="btn-small" onclick="endTurn()">End Year (<span id="year-num">1250</span> AD)</button>
                     </div>
                     <div class="canvas-container">
                         <canvas id="worldCanvas" width="980" height="520"></canvas>
                     </div>
-                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: #5a4210;">
+                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: var(--border-gold);">
                         Selected Territory: None - Click any illustrated castle banner on the map to inspect or attack.
                     </div>
                 </div>
@@ -643,19 +643,19 @@
                     type: "Capital Fortress",
                     perk: "+100 Gold & Food Yearly",
                     owner: "player",
-                    x: 180,
-                    y: 240,
+                    x: 200,
+                    y: 260,
                     garrison: gameState.army,
                     banner: "⚜️ CAPITAL"
                 }
             ];
 
             let botTemplates = [
-                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 420, y: 130, garrison: 450, banner: "🛡️ KEEP" },
-                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 650, y: 230, garrison: 380, banner: "🌾 FARMS" },
-                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 260, y: 400, garrison: 410, banner: "🌲 WOODS" },
-                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 820, y: 150, garrison: 520, banner: "⚓ PORT" },
-                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 840, y: 390, garrison: 650, banner: "⚔️ FRONTIER" },
+                { name: "Ironhold Bastion", type: "Military Keep", perk: "+20% Defense Strength", x: 450, y: 130, garrison: 450, banner: "🛡️ KEEP" },
+                { name: "Eldoria Farmlands", type: "Agricultural Valley", perk: "+120 Food Production", x: 720, y: 220, garrison: 380, banner: "🌾 FARMS" },
+                { name: "Oakdale Timberlands", type: "Forest Region", perk: "+80 Wood Production", x: 280, y: 410, garrison: 410, banner: "🌲 WOODS" },
+                { name: "Havenport Harbor", type: "Coastal Trade Port", perk: "+100 Gold Trade Income", x: 830, y: 150, garrison: 520, banner: "⚓ PORT" },
+                { name: "Wilderness Outpost", type: "Contested Frontier", perk: "+50 Soldier Recruitment", x: 810, y: 400, garrison: 650, banner: "⚔️ FRONTIER" },
                 { name: "Stormgarde Peaks", type: "Mountain Stronghold", perk: "+90 Stone Production", x: 530, y: 420, garrison: 590, banner: "⛰️ PEAKS" }
             ];
 
@@ -808,29 +808,35 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // 1. Warm Hand-Drawn Parchment Background Texture
-            ctx.fillStyle = '#f3e9cb';
+            // 1. Rich Modern-Medieval Tabletop Parchment Background
+            const bgGrad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 100, canvas.width/2, canvas.height/2, 600);
+            bgGrad.addColorStop(0, '#1c2433');
+            bgGrad.addColorStop(1, '#0b0f15');
+            ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 2. Vintage Cartography Grid & Contours
-            ctx.strokeStyle = '#e2d3ab';
+            // 2. Tactical Cartography Grid Lines
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
             ctx.lineWidth = 1;
-            for(let x = 0; x < canvas.width; x += 50) {
+            for(let x = 0; x < canvas.width; x += 60) {
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
             }
-            for(let y = 0; y < canvas.height; y += 50) {
+            for(let y = 0; y < canvas.height; y += 60) {
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // 3. Vintage Cartography Border Frame
-            ctx.strokeStyle = '#b8860b';
+            // 3. Ornate Gold Tabletop Border Frame
+            ctx.strokeStyle = '#d4af37';
             ctx.lineWidth = 3;
-            ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+            ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(17, 17, canvas.width - 34, canvas.height - 34);
 
             // 4. Winding Gold-Accented Trade Roads Between Territories
-            ctx.strokeStyle = '#8c7a6b';
+            ctx.strokeStyle = '#d4af37';
             ctx.lineWidth = 3;
-            ctx.setLineDash([6, 4]);
+            ctx.setLineDash([8, 6]);
             for(let i = 0; i < territories.length; i++) {
                 for(let j = i + 1; j < territories.length; j++) {
                     ctx.beginPath();
@@ -841,53 +847,64 @@
             }
             ctx.setLineDash([]); // Reset line dash
 
-            // 5. Detailed Illustrated Tabletop Castle Cards for Each Territory
+            // 5. Illustrated Board-Game Castle Shield Cards
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
+                let cardWidth = 150;
+                let cardHeight = 96;
+                let x = t.x - cardWidth / 2;
+                let y = t.y - cardHeight / 2;
 
+                // Selection Glow
                 if (isSelected) {
-                    ctx.fillStyle = 'rgba(212, 175, 55, 0.4)';
-                    ctx.beginPath();
-                    ctx.arc(t.x, t.y, 70, 0, Math.PI * 2);
-                    ctx.fill();
+                    ctx.shadowColor = '#d4af37';
+                    ctx.shadowBlur = 18;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                } else {
+                    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                    ctx.shadowBlur = 10;
+                    ctx.strokeStyle = t.owner === 'player' ? '#d4af37' : '#4a5b73';
+                    ctx.lineWidth = 2;
                 }
 
-                // Detailed Tabletop Card Box
-                ctx.fillStyle = "#fff8e7";
-                ctx.strokeStyle = isSelected ? "#000000" : (t.owner === 'player' ? "#b8860b" : "#4a3525");
-                ctx.lineWidth = isSelected ? 3.5 : 2;
+                // Board Piece Card Panel (Dark Medieval Slate & Gold Trim)
+                ctx.fillStyle = '#161f2e';
                 ctx.beginPath();
-                ctx.roundRect(t.x - 72, t.y - 45, 144, 90, 8);
+                ctx.roundRect(x, y, cardWidth, cardHeight, 10);
                 ctx.fill();
                 ctx.stroke();
+                ctx.shadowBlur = 0; // Reset shadow
 
-                // Illustrated Castle Art representation inside card
-                ctx.fillStyle = t.owner === 'player' ? "#b8860b" : "#8b4513";
-                ctx.fillRect(t.x - 16, t.y - 32, 32, 22); // Main keep
-                ctx.fillStyle = "#d4af37";
-                ctx.fillRect(t.x - 22, t.y - 38, 10, 10); // Left tower
-                ctx.fillRect(t.x + 12, t.y - 38, 10, 10); // Right tower
+                // Header Banner inside Card
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#324259';
+                ctx.beginPath();
+                ctx.roundRect(x + 4, y + 4, cardWidth - 8, 24, [6, 6, 0, 0]);
+                ctx.fill();
 
-                // Banner text
-                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
+                // Banner Text / Status
+                ctx.fillStyle = t.owner === 'player' ? '#fff' : '#c9d1d9';
                 ctx.font = 'bold 10px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(t.banner, t.x, t.y - 8);
+                ctx.fillText(t.banner, t.x, y + 20);
+
+                // Illustrated Castle Keep Icon Graphic
+                ctx.fillStyle = t.owner === 'player' ? '#d4af37' : '#8b949e';
+                ctx.fillRect(t.x - 12, y + 34, 24, 20); // Keep body
+                ctx.fillRect(t.x - 16, y + 30, 8, 8);   // Left tower
+                ctx.fillRect(t.x + 8, y + 30, 8, 8);    // Right tower
+                ctx.fillStyle = '#0b0f15';
+                ctx.fillRect(t.x - 3, y + 44, 6, 10);   // Gateway
 
                 // Territory Title
-                ctx.fillStyle = '#2c221e';
+                ctx.fillStyle = '#f0f6fc';
                 ctx.font = 'bold 11px sans-serif';
-                ctx.fillText(t.name, t.x, t.y + 6);
-
-                // Subtitle / Type
-                ctx.fillStyle = '#635244';
-                ctx.font = '9px sans-serif';
-                ctx.fillText(t.type, t.x, t.y + 20);
+                ctx.fillText(t.name, t.x, y + 66);
 
                 // Garrison Strength
-                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
+                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
                 ctx.font = 'bold 10px sans-serif';
-                ctx.fillText(`Garrison: ${t.garrison}`, t.x, t.y + 36);
+                ctx.fillText(`Garrison: ${t.garrison}`, t.x, y + 84);
             });
         }
 
@@ -900,7 +917,12 @@
             const clickY = (event.clientY - rect.top) * scaleY;
 
             territories.forEach(t => {
-                if (clickX >= t.x - 72 && clickX <= t.x + 72 && clickY >= t.y - 45 && clickY <= t.y + 45) {
+                let cardWidth = 150;
+                let cardHeight = 96;
+                let x = t.x - cardWidth / 2;
+                let y = t.y - cardHeight / 2;
+
+                if (clickX >= x && clickX <= x + cardWidth && clickY >= y && clickY <= y + cardHeight) {
                     selectedTerritory = t;
                     updateSelectedInfo();
                     drawIllustratedMap();
