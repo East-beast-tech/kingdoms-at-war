@@ -6,16 +6,17 @@
     <title>Kingdoms at War</title>
     <style>
         :root {
-            --bg-primary: #0d1117;
-            --bg-secondary: #161b22;
-            --bg-card: #21262d;
-            --border-color: #30363d;
-            --text-main: #c9d1d9;
+            --bg-dark: #090d12;
+            --bg-panel: #141b24;
+            --bg-card: #1c2633;
+            --border-gold: #c29b38;
+            --border-subtle: #2d3b4e;
+            --text-light: #e6edf3;
             --text-muted: #8b949e;
             --accent-gold: #f0b429;
             --accent-red: #da3633;
             --accent-blue: #238636;
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         * {
@@ -25,61 +26,149 @@
         }
 
         body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            font-family: var(--font-family);
-            display: flex;
-            flex-direction: column;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: var(--font-main);
             height: 100vh;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
+        /* LOBBY SCREEN */
+        #lobby-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(9, 13, 18, 0.85), rgba(9, 13, 18, 0.95)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80') center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .lobby-card {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 30px;
+            width: 420px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+
+        .lobby-card h1 {
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .lobby-card p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-light);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-gold);
+            outline: none;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f0b429, #c29b38);
+            color: #000;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-gold:hover {
+            opacity: 0.9;
+        }
+
+        /* GAME INTERFACE */
         header {
-            background-color: var(--bg-secondary);
-            border-bottom: 1px solid var(--border-color);
-            padding: 12px 20px;
+            background-color: var(--bg-panel);
+            border-bottom: 2px solid var(--border-gold);
+            padding: 10px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .title-area h1 {
-            font-size: 1.25rem;
+        .header-title h2 {
+            font-size: 1.1rem;
             color: var(--accent-gold);
             letter-spacing: 1px;
         }
 
-        .title-area p {
+        .header-title span {
             font-size: 0.75rem;
             color: var(--text-muted);
         }
 
-        .top-stats {
+        .stats-bar {
             display: flex;
             gap: 15px;
-            font-size: 0.85rem;
             background: var(--bg-card);
-            padding: 8px 15px;
+            padding: 6px 16px;
             border-radius: 6px;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
         }
 
-        .stat-item {
+        .stat {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
-        .main-container {
+        .main-layout {
             display: flex;
             flex: 1;
             overflow: hidden;
         }
 
+        /* RIGHT NAVIGATION SIDEBAR */
         sidebar {
-            width: 250px;
-            background-color: var(--bg-secondary);
-            border-right: 1px solid var(--border-color);
+            width: 220px;
+            background-color: var(--bg-panel);
+            border-left: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
             padding: 15px;
@@ -88,22 +177,27 @@
 
         .nav-btn {
             background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 10px 15px;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-light);
+            padding: 12px 15px;
             text-align: left;
-            border-radius: 4px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 0.9rem;
-            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
         }
 
         .nav-btn:hover, .nav-btn.active {
-            background: var(--accent-gold);
-            color: #000;
+            background: rgba(240, 180, 41, 0.15);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
             font-weight: bold;
         }
 
+        /* CONTENT & MAP AREA */
         .content-area {
             flex: 1;
             padding: 20px;
@@ -111,34 +205,42 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
+            background: radial-gradient(circle at center, #141b24 0%, #090d12 100%);
         }
 
-        .card {
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
+        .map-wrapper {
+            background: var(--bg-panel);
+            border: 2px solid var(--border-gold);
+            border-radius: 8px;
             padding: 20px;
-        }
-
-        .card h2 {
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-            color: var(--accent-gold);
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-        }
-
-        .map-container {
             position: relative;
-            width: 100%;
-            height: 420px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 10px;
+        }
+
+        .map-header h3 {
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            flex: 1;
+            background: #0d131b;
+            border: 1px solid var(--border-subtle);
             border-radius: 6px;
             overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            min-height: 380px;
         }
 
         canvas {
@@ -148,42 +250,87 @@
             cursor: pointer;
         }
 
-        .btn {
+        /* BOTTOM ACTION BAR */
+        .bottom-action-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .action-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .action-card:hover {
+                border-color: var(--accent-gold);
+                transform: translateY(-2px);
+            }
+
+        .action-card h4 {
+            color: var(--accent-gold);
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+
+        .action-card p {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* TABS CONTENT */
+        .tab-pane {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .tab-pane.active {
+            display: flex;
+        }
+
+        .panel-box {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .panel-box h3 {
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 8px;
+        }
+
+        .build-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .btn-small {
             background: var(--accent-gold);
             color: #000;
             border: none;
-            padding: 8px 16px;
+            padding: 8px 14px;
+            font-weight: bold;
             border-radius: 4px;
             cursor: pointer;
-            font-weight: bold;
-        }
-
-        .btn:hover {
-            opacity: 0.9;
-        }
-
-        .controls-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .build-item {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            padding: 12px;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
+            font-size: 0.85rem;
         }
 
         .hidden {
@@ -193,297 +340,41 @@
 </head>
 <body>
 
-    <header>
-        <div class="title-area">
+    <!-- LOBBY & JOIN SCREEN -->
+    <div id="lobby-screen">
+        <div class="lobby-card">
             <h1>KINGDOMS AT WAR</h1>
             <p>Medieval Strategy & Diplomacy Simulator</p>
-        </div>
-        <div class="top-stats">
-            <div class="stat-item">🪙 <span id="gold-stat">1,250</span></div>
-            <div class="stat-item">🌾 <span id="food-stat">800</span></div>
-            <div class="stat-item">🌲 <span id="wood-stat">500</span></div>
-            <div class="stat-item">🛡️ <span id="army-stat">300</span></div>
-            <div class="stat-item">👥 <span id="pop-stat">2,400</span></div>
-        </div>
-    </header>
-
-    <div class="main-container">
-        <sidebar>
-            <button class="nav-btn active" onclick="switchTab('map')">🗺️ World Map</button>
-            <button class="nav-btn" onclick="switchTab('overview')">👑 Kingdom Overview</button>
-            <button class="nav-btn" onclick="switchTab('military')">⚔️ Military & Conquest</button>
-            <button class="nav-btn" onclick="switchTab('economy')">⚖️ Economy & Taxes</button>
-            <button class="nav-btn" onclick="switchTab('construction')">🏗️ Construction</button>
-        </sidebar>
-
-        <div class="content-area">
-            <!-- MAP TAB -->
-            <div id="tab-map" class="tab-content">
-                <div class="card">
-                    <h2>Interactive World Map</h2>
-                    <p style="margin-bottom: 10px; font-size: 0.85rem; color: var(--text-muted);">Click any territory on the map to inspect or attack it!</p>
-                    <div class="controls-bar">
-                        <span>Room Code: <strong id="room-code">KAW-8842</strong></span>
-                        <button class="btn" onclick="endTurn()">End Year (<span id="year-display">1250</span> AD)</button>
-                    </div>
-                    <div class="map-container">
-                        <canvas id="gameCanvas" width="800" height="400"></canvas>
-                    </div>
-                    <div id="territory-info" style="margin-top: 15px; font-size: 0.9rem; color: var(--accent-gold);">
-                        Selected Territory: <strong>Dubai (Capital)</strong> - Click map to select.
-                    </div>
-                </div>
+            
+            <div class="form-group">
+                <label>Player Name</label>
+                <input type="text" id="player-name-input" class="form-control" value="Lord Commander" placeholder="Enter your name">
             </div>
 
-            <!-- OVERVIEW TAB -->
-            <div id="tab-overview" class="tab-content hidden">
-                <div class="card">
-                    <h2>Kingdom Overview</h2>
-                    <p><strong>Primary Realm:</strong> Dubai (Science Specialization)</p>
-                    <p><strong>Capital City:</strong> Dubai Fort</p>
-                    <p><strong>Territories Controlled:</strong> <span id="territory-count">1</span></p>
-                </div>
+            <div class="form-group">
+                <label>Select Realm & Specialty</label>
+                <select id="realm-select" class="form-control">
+                    <option value="Valoria">Valoria (Balanced Capital)</option>
+                    <option value="Ironhold">Ironhold (Military & Garrison)</option>
+                    <option value="Eldoria">Eldoria (Farming & Food)</option>
+                    <option value="Oakdale">Oakdale (Wood & Lumber)</option>
+                </select>
             </div>
 
-            <!-- MILITARY TAB -->
-            <div id="tab-military" class="tab-content hidden">
-                <div class="card">
-                    <h2>Military Command & Conquest</h2>
-                    <p style="margin-bottom: 15px;">Recruit soldiers and launch invasions into neighboring territories to expand your empire.</p>
-                    <div class="grid-2">
-                        <div>
-                            <h3>Recruit Troops</h3>
-                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Train 50 soldiers to bolster your frontline defense and attack power.</p>
-                            <button class="btn" onclick="recruitTroops()">Recruit Soldiers (100 Gold)</button>
-                        </div>
-                        <div>
-                            <h3>Launch Invasion</h3>
-                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Attack the selected territory from the map tab.</p>
-                            <button class="btn" style="background: var(--accent-red); color: #fff;" onclick="attackSelectedTerritory()">Attack Selected Territory</button>
-                        </div>
-                    </div>
-                </div>
+            <div class="form-group">
+                <label>Multiplayer Room Code</label>
+                <input type="text" id="room-code-input" class="form-control" value="KAW-8842">
             </div>
 
-            <!-- ECONOMY TAB -->
-            <div id="tab-economy" class="tab-content hidden">
-                <div class="card">
-                    <h2>Economic Management</h2>
-                    <p>Collect yearly taxes, manage trade, and balance resources.</p>
-                </div>
-            </div>
-
-            <!-- CONSTRUCTION TAB -->
-            <div id="tab-construction" class="tab-content hidden">
-                <div class="card">
-                    <h2>Construction & Buildings</h2>
-                    <p style="margin-bottom: 15px;">Build structures in your realm to generate passive resources.</p>
-                    <div class="build-item">
-                        <div>
-                            <strong>Farm</strong>
-                            <p style="font-size: 0.8rem; color: var(--text-muted);">Produces +50 Food per year.</p>
-                        </div>
-                        <button class="btn" onclick="buildStructure('farm')">Build (150 Gold, 50 Wood)</button>
-                    </div>
-                    <div class="build-item">
-                        <div>
-                            <strong>Lumber Mill</strong>
-                            <p style="font-size: 0.8rem; color: var(--text-muted);">Produces +40 Wood per year.</p>
-                        </div>
-                        <button class="btn" onclick="buildStructure('mill')">Build (120 Gold)</button>
-                    </div>
-                    <div class="build-item">
-                        <div>
-                            <strong>Marketplace</strong>
-                            <p style="font-size: 0.8rem; color: var(--text-muted);">Generates +75 Gold per year.</p>
-                        </div>
-                        <button class="btn" onclick="buildStructure('market')">Build (200 Gold, 100 Wood)</button>
-                    </div>
-                </div>
-            </div>
+            <button class="btn-gold" onclick="enterGame()">Enter Realm</button>
         </div>
     </div>
 
-    <script>
-        let gameState = {
-            gold: 1250,
-            food: 800,
-            wood: 500,
-            army: 300,
-            population: 2400,
-            year: 1250,
-            farms: 1,
-            mills: 1,
-            markets: 1
-        };
-
-        let territories = [
-            { id: 0, name: "Dubai", owner: "player", x: 160, y: 200, garrison: 300, color: '#f0b429' },
-            { id: 1, name: "Paris", owner: "neutral", x: 320, y: 120, garrison: 150, color: '#238636' },
-            { id: 2, name: "London", owner: "neutral", x: 300, y: 280, garrison: 200, color: '#238636' },
-            { id: 3, name: "Cairo", owner: "enemy", x: 500, y: 160, garrison: 350, color: '#da3633' },
-            { id: 4, name: "Rome", owner: "enemy", x: 640, y: 240, garrison: 400, color: '#da3633' }
-        ];
-
-        let selectedTerritory = territories[0];
-
-        function updateUI() {
-            document.getElementById('gold-stat').innerText = gameState.gold.toLocaleString();
-            document.getElementById('food-stat').innerText = gameState.food.toLocaleString();
-            document.getElementById('wood-stat').innerText = gameState.wood.toLocaleString();
-            document.getElementById('army-stat').innerText = gameState.army.toLocaleString();
-            document.getElementById('pop-stat').innerText = gameState.population.toLocaleString();
-            document.getElementById('year-display').innerText = gameState.year;
-            
-            let ownedCount = territories.filter(t => t.owner === 'player').length;
-            document.getElementById('territory-count').innerText = ownedCount;
-        }
-
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-            
-            document.getElementById('tab-' + tabName).classList.remove('hidden');
-            event.currentTarget.classList.add('active');
-
-            if(tabName === 'map') {
-                setTimeout(drawMap, 50);
-            }
-        }
-
-        function recruitTroops() {
-            if (gameState.gold >= 100) {
-                gameState.gold -= 100;
-                gameState.army += 50;
-                updateUI();
-                alert('Successfully recruited 50 soldiers!');
-            } else {
-                alert('Not enough gold! You need 100 gold.');
-            }
-        }
-
-        function buildStructure(type) {
-            if (type === 'farm' && gameState.gold >= 150 && gameState.wood >= 50) {
-                gameState.gold -= 150; gameState.wood -= 50; gameState.farms++;
-                alert('Farm constructed successfully!');
-            } else if (type === 'mill' && gameState.gold >= 120) {
-                gameState.gold -= 120; gameState.mills++;
-                alert('Lumber Mill constructed successfully!');
-            } else if (type === 'market' && gameState.gold >= 200 && gameState.wood >= 100) {
-                gameState.gold -= 200; gameState.wood -= 100; gameState.markets++;
-                alert('Marketplace constructed successfully!');
-            } else {
-                alert('Not enough resources to build this structure!');
-            }
-            updateUI();
-        }
-
-        function endTurn() {
-            gameState.year++;
-            gameState.gold += 150 + (gameState.markets * 75);
-            gameState.food += 100 + (gameState.farms * 50);
-            gameState.wood += 50 + (gameState.mills * 40);
-            updateUI();
-            alert('Year ended. Advanced to ' + gameState.year + ' AD. Resources collected!');
-        }
-
-        function attackSelectedTerritory() {
-            if (!selectedTerritory) {
-                alert('Please select a territory on the map first.');
-                return;
-            }
-            if (selectedTerritory.owner === 'player') {
-                alert('You already own this territory!');
-                return;
-            }
-
-            if (gameState.army >= selectedTerritory.garrison) {
-                gameState.army -= Math.floor(selectedTerritory.garrison * 0.5);
-                selectedTerritory.owner = 'player';
-                selectedTerritory.color = '#f0b429';
-                updateUI();
-                drawMap();
-                alert('Victory! You successfully conquered ' + selectedTerritory.name + '!');
-            } else {
-                gameState.army = Math.max(0, gameState.army - 50);
-                updateUI();
-                alert('Defeat! Your army was too small to breach the garrison. Recruit more troops!');
-            }
-        }
-
-        function drawMap() {
-            const canvas = document.getElementById('gameCanvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            
-            ctx.fillStyle = '#161b22';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Draw grid lines
-            ctx.strokeStyle = '#30363d';
-            ctx.lineWidth = 1;
-            for(let x = 0; x < canvas.width; x += 40) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for(let y = 0; y < canvas.height; y += 40) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
-
-            // Draw connection lines between territories
-            ctx.strokeStyle = '#30363d';
-            ctx.lineWidth = 2;
-            for(let i = 0; i < territories.length; i++) {
-                for(let j = i + 1; j < territories.length; j++) {
-                    ctx.beginPath();
-                    ctx.moveTo(territories[i].x, territories[i].y);
-                    ctx.lineTo(territories[j].x, territories[j].y);
-                    ctx.stroke();
-                }
-            }
-
-            // Draw each territory node
-            territories.forEach(t => {
-                ctx.fillStyle = t.owner === 'player' ? 'rgba(240, 180, 41, 0.4)' : (t.owner === 'enemy' ? 'rgba(218, 54, 51, 0.4)' : 'rgba(35, 134, 54, 0.4)');
-                ctx.strokeStyle = t.color;
-                ctx.lineWidth = (selectedTerritory && selectedTerritory.id === t.id) ? 4 : 2;
-                
-                ctx.beginPath();
-                ctx.arc(t.x, t.y, 35, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(t.name, t.x, t.y - 5);
-                ctx.font = '10px sans-serif';
-                ctx.fillStyle = '#8b949e';
-                ctx.fillText(`Def: ${t.garrison}`, t.x, t.y + 12);
-            });
-        }
-
-        // Handle canvas clicks to select territories
-        document.getElementById('gameCanvas').addEventListener('click', function(event) {
-            const rect = this.getBoundingClientRect();
-            const scaleX = this.width / rect.width;
-            const scaleY = this.height / rect.height;
-            const clickX = (event.clientX - rect.left) * scaleX;
-            const clickY = (event.clientY - rect.top) * scaleY;
-
-            territories.forEach(t => {
-                const dist = Math.sqrt((clickX - t.x) ** 2 + (clickY - t.y) ** 2);
-                if (dist <= 35) {
-                    selectedTerritory = t;
-                    document.getElementById('territory-info').innerHTML = `Selected Territory: <strong>${t.name}</strong> (Owner: ${t.owner.toUpperCase()}, Garrison: ${t.garrison})`;
-                    drawMap();
-                }
-            });
-        });
-
-        window.onload = () => {
-            updateUI();
-            drawMap();
-        };
-    </script>
-</body>
-</html>
+    <!-- GAME MAIN INTERFACE -->
+    <header>
+        <div class="header-title">
+            <h2 id="display-kingdom">KINGDOM OF VALORIA</h2>
+            <span>Ruler: <strong id="display-ruler">Lord Commander</strong> | Room: <strong id="display-room">KAW-8842</strong></span>
+        </div>
+        <div class="stats-bar">
+            <div class="stat">🪙 <span id="stat-gold">1,2
