@@ -238,7 +238,7 @@
         .canvas-container {
             position: relative;
             flex: 1;
-            background: #111822;
+            background: #f3e9cb;
             border: 1px solid var(--border-subtle);
             border-radius: 6px;
             overflow: hidden;
@@ -416,13 +416,13 @@
             <div id="tab-map" class="tab-pane active">
                 <div class="map-wrapper">
                     <div class="map-header">
-                        <h3>THE VALE OF ASTORIA - ILLUSTRATED TABLETOP MAP</h3>
+                        <h3>THE VALE OF ASTORIA - HAND-DRAWN PARCHMENT MAP</h3>
                         <button class="btn-small" onclick="endTurn()">End Year (<span id="year-num">1250</span> AD)</button>
                     </div>
                     <div class="canvas-container">
                         <canvas id="worldCanvas" width="980" height="520"></canvas>
                     </div>
-                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: var(--border-gold);">
+                    <div id="territory-details" style="margin-top: 15px; font-size: 0.9rem; color: #5a4210;">
                         Selected Territory: None - Click any illustrated castle banner on the map to inspect or attack.
                     </div>
                 </div>
@@ -581,14 +581,6 @@
 
         let territories = [];
         let selectedTerritory = null;
-
-        // Load illustrated medieval map background image
-        let mapBgImage = new Image();
-        mapBgImage.crossOrigin = "anonymous";
-        mapBgImage.src = "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?auto=format&fit=crop&w=1200&q=80";
-        mapBgImage.onload = function() {
-            drawIllustratedMap();
-        };
 
         function toggleModeOptions() {
             const mode = document.getElementById('game-mode-select').value;
@@ -816,23 +808,27 @@
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // Draw rich illustrated parchment texture map background image
-            if (mapBgImage.complete && mapBgImage.naturalWidth !== 0) {
-                ctx.globalAlpha = 0.45;
-                ctx.drawImage(mapBgImage, 0, 0, canvas.width, canvas.height);
-                ctx.globalAlpha = 1.0;
-            } else {
-                ctx.fillStyle = '#221a11';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // 1. Warm Hand-Drawn Parchment Background Texture
+            ctx.fillStyle = '#f3e9cb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Vintage Cartography Grid & Contours
+            ctx.strokeStyle = '#e2d3ab';
+            ctx.lineWidth = 1;
+            for(let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for(let y = 0; y < canvas.height; y += 50) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Draw vintage cartography border frame
-            ctx.strokeStyle = '#d4af37';
+            // 3. Vintage Cartography Border Frame
+            ctx.strokeStyle = '#b8860b';
             ctx.lineWidth = 3;
             ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
 
-            // Draw winding gold-accented trade roads between territories
-            ctx.strokeStyle = '#d4af37';
+            // 4. Winding Gold-Accented Trade Roads Between Territories
+            ctx.strokeStyle = '#8c7a6b';
             ctx.lineWidth = 3;
             ctx.setLineDash([6, 4]);
             for(let i = 0; i < territories.length; i++) {
@@ -845,7 +841,7 @@
             }
             ctx.setLineDash([]); // Reset line dash
 
-            // Draw detailed illustrated tabletop castle cards for each territory
+            // 5. Detailed Illustrated Tabletop Castle Cards for Each Territory
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
 
@@ -857,8 +853,8 @@
                 }
 
                 // Detailed Tabletop Card Box
-                ctx.fillStyle = "#1e1812";
-                ctx.strokeStyle = isSelected ? "#ffffff" : (t.owner === 'player' ? "#d4af37" : "#8b4513");
+                ctx.fillStyle = "#fff8e7";
+                ctx.strokeStyle = isSelected ? "#000000" : (t.owner === 'player' ? "#b8860b" : "#4a3525");
                 ctx.lineWidth = isSelected ? 3.5 : 2;
                 ctx.beginPath();
                 ctx.roundRect(t.x - 72, t.y - 45, 144, 90, 8);
@@ -866,29 +862,30 @@
                 ctx.stroke();
 
                 // Illustrated Castle Art representation inside card
-                ctx.fillStyle = t.owner === 'player' ? "#d4af37" : "#a52a2a";
+                ctx.fillStyle = t.owner === 'player' ? "#b8860b" : "#8b4513";
                 ctx.fillRect(t.x - 16, t.y - 32, 32, 22); // Main keep
+                ctx.fillStyle = "#d4af37";
                 ctx.fillRect(t.x - 22, t.y - 38, 10, 10); // Left tower
                 ctx.fillRect(t.x + 12, t.y - 38, 10, 10); // Right tower
 
                 // Banner text
-                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
                 ctx.font = 'bold 10px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(t.banner, t.x, t.y - 8);
 
                 // Territory Title
-                ctx.fillStyle = '#f0f6fc';
+                ctx.fillStyle = '#2c221e';
                 ctx.font = 'bold 11px sans-serif';
                 ctx.fillText(t.name, t.x, t.y + 6);
 
                 // Subtitle / Type
-                ctx.fillStyle = '#8b949e';
+                ctx.fillStyle = '#635244';
                 ctx.font = '9px sans-serif';
                 ctx.fillText(t.type, t.x, t.y + 20);
 
                 // Garrison Strength
-                ctx.fillStyle = t.owner === 'player' ? '#f1e05a' : '#f85149';
+                ctx.fillStyle = t.owner === 'player' ? '#b8860b' : '#a52a2a';
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillText(`Garrison: ${t.garrison}`, t.x, t.y + 36);
             });
