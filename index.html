@@ -3,984 +3,439 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kingdoms at War — Medieval Strategy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingdoms at War</title>
 <style>
-:root{
-  --ink:#211d18;--panel:#e9dfc5;--panel2:#f8f1df;--gold:#b88a20;
-  --gold-bright:#f4c928;--red:#e43a35;--muted:#716451;--dark:#171a17;
-  --green:#36583a;
-}
+:root{--gold:#b88a20;--paper:#e9dfc5;--light:#f8f1df;--ink:#211d18;--green:#36583a}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
-body{background:#171a17;min-height:100vh}
-button,input,select{font:inherit}
+body{margin:0;background:#20251f;color:var(--ink);font-family:Georgia,serif}
+button,select,input{font:inherit}
 button{cursor:pointer}
-#lobby-screen{
-  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
-  padding:20px;background:radial-gradient(ellipse at 50% 35%,#344b35 0%,#1c281e 45%,#101410 100%);
-}
-.lobby-card{width:min(510px,100%);padding:30px;background:#f8f1df;border:2px solid #c59a31;border-radius:16px;box-shadow:0 24px 80px #000b}
-.lobby-card h1{margin:0;color:#624713;font-size:clamp(1.55rem,5vw,2.2rem);letter-spacing:2px;text-align:center;text-transform:uppercase}
-.lobby-card>p{text-align:center;color:#77654b;margin:8px 0 24px}
-.form-group{margin:14px 0}
-.form-group label{display:block;margin-bottom:6px;color:#654c1c;font-size:.76rem;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.form-control{width:100%;padding:12px;border:1px solid #c4a65d;border-radius:7px;background:#fffdf7;color:#28231b}
-.btn-gold{width:100%;padding:13px;border:0;border-radius:7px;background:linear-gradient(135deg,#d8b348,#9c7016);color:white;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-top:8px}
+header{background:var(--paper);border-bottom:3px solid var(--gold);padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h1,h2,h3,h4,p{margin-top:0}
+header h2{color:#624713;margin:0 0 5px;letter-spacing:2px}
+.stats{display:flex;gap:17px;flex-wrap:wrap;background:#fff9e9;border:1px solid var(--gold);border-radius:9px;padding:12px;font-weight:bold}
+.stat{white-space:nowrap}
+.layout{display:flex;min-height:calc(100vh - 100px)}
+aside{width:225px;flex-shrink:0;background:var(--paper);padding:15px;display:flex;flex-direction:column;gap:10px}
+.nav{padding:14px;text-align:left;background:#fff8e7;border:1px solid var(--gold);border-radius:8px;font-weight:bold;color:#302719}
+.nav.active,.nav:hover{background:#d9c69b}
+main{flex:1;min-width:0;padding:17px;background:#20251f}
+.tab{display:none}.tab.active{display:block}
+.panel{background:var(--paper);border:2px solid var(--gold);border-radius:10px;padding:15px;margin-bottom:15px}
+.panel h3{color:#604713;border-bottom:1px solid #c7b995;padding-bottom:9px}
+.maphead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+button.gold{background:linear-gradient(135deg,#d8b348,#9c7016);color:white;border:0;border-radius:6px;padding:10px 14px;font-weight:bold}
+button.red{background:#9d3028;color:white;border:0;border-radius:6px;padding:10px 14px;font-weight:bold}
+button:disabled{opacity:.4;cursor:not-allowed}
+canvas{display:block;width:100%;height:auto;border:2px solid #8e702e;border-radius:7px;background:#496744;touch-action:pan-y}
+.mapwrap{overflow:hidden;border-radius:7px}
+#detail{margin-top:10px;font-weight:bold;color:#59451c;min-height:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#fff8e7;border:1px solid #c6ad76;border-radius:8px;padding:13px}
+.card h4{color:#624713;margin-bottom:8px}
+.card p{font-size:.86rem;color:#716451;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff8e7;border:1px solid #d7c7a3;padding:12px;margin:9px 0;border-radius:7px}
+.row p{font-size:.8rem;color:#716451;margin:5px 0 0}
+.log{height:135px;overflow:auto;font-size:.85rem;line-height:1.5}
+label{display:block;font-size:.8rem;font-weight:bold;color:#654c1c;margin-bottom:5px}
+input,select{padding:10px;border:1px solid #bda05d;border-radius:6px;background:#fffdf7;width:100%}
+.field{margin:12px 0}
+#lobby{position:fixed;inset:0;z-index:10;background:radial-gradient(ellipse,#344b35,#101410);display:grid;place-items:center;padding:15px}
+.lobbycard{width:min(480px,100%);max-height:95vh;overflow:auto;background:var(--light);border:2px solid #c59a31;border-radius:14px;padding:25px;box-shadow:0 20px 60px #000a}
+.lobbycard h1{text-align:center;color:#624713;letter-spacing:2px}
+.lobbycard>p{text-align:center;color:#77654b}
 .hidden{display:none!important}
-header{
-  min-height:94px;display:flex;align-items:center;justify-content:space-between;gap:20px;
-  padding:14px 24px;background:#e8dec4;border-bottom:3px solid #b88a20;position:relative;z-index:2
-}
-.header-title h2{margin:0 0 4px;color:#5c4210;font-size:clamp(1.1rem,2vw,1.55rem);letter-spacing:1px}
-.header-title span{font-size:.9rem;color:#655745;font-weight:600}
-.stats-bar{display:flex;align-items:center;justify-content:space-around;gap:clamp(8px,1.5vw,22px);padding:12px 16px;background:#fff9e9;border:1px solid #c49a34;border-radius:10px;flex-wrap:wrap}
-.stat{display:flex;align-items:center;gap:7px;font-size:clamp(.85rem,1.3vw,1.08rem);font-weight:800;white-space:nowrap}
-.stat .ico{font-size:1.2rem}
-.main-layout{display:flex;min-height:calc(100vh - 94px)}
-sidebar{width:255px;flex:0 0 255px;padding:20px 16px;background:#e8dec4;border-right:1px solid #c7b995;display:flex;flex-direction:column;gap:12px}
-.nav-btn{padding:15px 14px;border:1px solid #b88a20;border-radius:9px;background:#fff8e7;color:#28231b;text-align:left;font-size:1rem;font-weight:750;display:flex;gap:11px;align-items:center;transition:.15s}
-.nav-btn:hover,.nav-btn.active{background:#d9c69b;border-color:#604714;color:#604714;box-shadow:inset 0 0 0 1px #604714}
-.nav-btn .nav-icon{font-size:1.35rem}
-.content-area{flex:1;min-width:0;padding:18px;background:#20251f;overflow:auto}
-.tab-pane{display:none;flex-direction:column;gap:16px;min-height:100%}
-.tab-pane.active{display:flex}
-.map-wrapper{display:flex;flex-direction:column;gap:12px;min-height:0;padding:16px;background:linear-gradient(145deg,#26372b,#17251e);border:2px solid #b88a20;border-radius:12px;box-shadow:0 8px 24px #0008}
-.map-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #bcae8b}
-.map-header h3{margin:0;color:#e7d7a6;font-size:1.05rem;letter-spacing:.8px}
-.btn-small{padding:9px 13px;border:0;border-radius:6px;background:linear-gradient(135deg,#d7b34c,#9c7016);color:#fff;font-size:.78rem;font-weight:850;text-transform:uppercase}
-.btn-small:hover,.btn-gold:hover{filter:brightness(1.08)}
-.canvas-container{position:relative;width:100%;overflow:hidden;border:2px solid #9c7726;border-radius:8px;background:#45633f;box-shadow:inset 0 0 20px #172719}
-canvas{display:block;width:100%;height:auto;aspect-ratio:1200 / 760;cursor:crosshair}
-#territory-details{font-size:.9rem;color:#e7dfc5;font-weight:700;min-height:22px}
-.dashboard-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.dash-card,.panel-box{padding:16px;background:#f8f1df;border:1px solid #b88a20;border-radius:9px;color:#29231b}
-.dash-card{display:flex;flex-direction:column;gap:10px;min-height:130px}
-.dash-card h4{margin:0;padding-bottom:7px;border-bottom:1px solid #d8c9a5;color:#624713}
-.dash-card p{margin:0;color:#716451;font-size:.82rem}
-.log-box{height:110px;overflow:auto;font-size:.8rem;line-height:1.5;color:#655745}
-.panel-box h3{margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid #d4c49c;color:#604713}
-.build-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px;margin:9px 0;background:#fffaf0;border:1px solid #e0d3b5;border-radius:7px}
-.build-row p{margin:5px 0 0;color:#716451;font-size:.8rem}
-.status-note{margin-top:12px;padding:10px;background:#efe4c8;border-radius:6px;color:#5e4b2c;font-size:.85rem}
-.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.overview-stat{padding:14px;background:#fffaf0;border:1px solid #e0d3b5;border-radius:7px}
-.overview-stat strong{display:block;color:#6a5019;font-size:.78rem;text-transform:uppercase;letter-spacing:.6px}
-.overview-stat span{display:block;margin-top:5px;font-size:1.25rem;font-weight:850}
-@media(max-width:900px){
- header{align-items:flex-start;flex-direction:column}
- .stats-bar{width:100%}
- .main-layout{min-height:calc(100vh - 170px)}
- sidebar{width:205px;flex-basis:205px;padding:12px 10px}
- .nav-btn{font-size:.88rem;padding:12px 9px}
- .dashboard-grid{grid-template-columns:1fr 1fr}
-}
-@media(max-width:620px){
+.muted{font-size:.8rem;color:#766b57}
+#message{padding:10px;background:#efe4c8;border-radius:6px;margin-top:10px;font-size:.85rem}
+@media(max-width:700px){
+ .layout{display:block}
+ aside{width:100%;flex-direction:row;overflow-x:auto;padding:8px}
+ .nav{white-space:nowrap;padding:10px;font-size:.82rem}
+ main{padding:9px}
  header{padding:12px}
- .main-layout{display:block}
- sidebar{width:100%;flex-direction:row;overflow-x:auto;padding:9px;gap:7px;border-right:0;border-bottom:1px solid #c7b995}
- .nav-btn{flex:0 0 auto;white-space:nowrap;padding:10px;font-size:.8rem}
- .nav-btn .nav-icon{font-size:1rem}
- .content-area{padding:9px}
- .map-wrapper{padding:9px}
- .map-header h3{font-size:.88rem}
- .dashboard-grid{grid-template-columns:1fr}
- .build-row{align-items:flex-start;flex-direction:column}
- .overview-grid{grid-template-columns:1fr 1fr}
+ .stats{gap:10px}
+ .row{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
 <body>
 
-<div id="lobby-screen">
-  <div class="lobby-card">
-    <h1>Kingdoms at War</h1>
-    <p>Medieval Strategy · Conquest · Diplomacy</p>
-    <div class="form-group">
-      <label for="player-name-input">Player Name</label>
-      <input id="player-name-input" class="form-control" value="Easton">
-    </div>
-    <div class="form-group">
-      <label for="realm-select">Select Starting Realm</label>
-      <select id="realm-select" class="form-control">
-        <option value="Valoria">Valoria (Balanced Capital)</option>
-        <option value="Ironhold">Ironhold (Strong Military & Garrison)</option>
-        <option value="Eldoria">Eldoria (Farming & Food Abundance)</option>
-        <option value="Oakdale">Oakdale (Timber & Lumber Mastery)</option>
-        <option value="Havenport" selected>Havenport (Coastal Maritime Trade Hub)</option>
-        <option value="Stormgarde">Stormgarde (Mountain Fortress & Stone Wealth)</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label for="game-mode-select">Game Mode</label>
-      <select id="game-mode-select" class="form-control">
-        <option value="bots">Singleplayer Campaign (AI Bots)</option>
-        <option value="multiplayer">Multiplayer (Room Code)</option>
-      </select>
-    </div>
-    <div class="form-group" id="bot-count-group">
-      <label for="bot-count-select">Number of Rival AI Opponents</label>
-      <select id="bot-count-select" class="form-control">
-        <option value="1">1 Rival Bot</option>
-        <option value="2">2 Rival Bots</option>
-        <option value="3">3 Rival Bots</option>
-        <option value="4" selected>4 Rival Bots</option>
-        <option value="5">5 Rival Bots</option>
-        <option value="6">6 Rival Bots (Full Map)</option>
-      </select>
-    </div>
-    <div class="form-group hidden" id="room-code-group">
-      <label for="room-code-input">Room Code (Share with Friends)</label>
-      <input id="room-code-input" class="form-control" value="KAW-8842">
-    </div>
-    <button class="btn-gold" id="enter-game">Enter Realm</button>
+<div id="lobby">
+ <div class="lobbycard">
+  <h1>KINGDOMS AT WAR</h1>
+  <p>Medieval Strategy · Conquest · Diplomacy</p>
+  <div class="field"><label>YOUR RULER NAME</label><input id="playerName" value="Player"></div>
+  <div class="field"><label>STARTING KINGDOM</label>
+   <select id="realm">
+    <option>Valoria</option><option>Ironhold</option><option>Eldoria</option><option>Oakdale</option><option>Havenport</option><option>Stormgarde</option>
+   </select>
   </div>
+  <div class="field"><label>GAME MODE</label>
+   <select id="mode"><option value="single">Singleplayer</option><option value="multi">Multiplayer Room (Local Preview)</option></select>
+  </div>
+  <div class="field"><label>NUMBER OF AI OPPONENTS</label>
+   <select id="bots"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+  </div>
+  <div class="field"><label>AI DIFFICULTY</label>
+   <select id="difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option></select>
+  </div>
+  <div class="field"><label>MAP SIZE</label>
+   <select id="mapSize"><option value="40">40 Territories</option><option value="60">60 Territories</option><option value="80">80 Territories</option></select>
+  </div>
+  <div class="field hidden" id="roomField"><label>ROOM CODE</label><input id="room" value="KAW-8842"></div>
+  <button class="gold" style="width:100%;padding:14px" id="start">ENTER THE KINGDOM</button>
+  <p class="muted">Multiplayer rooms are currently local previews. Online play with friends requires a shared server.</p>
+ </div>
 </div>
 
 <header>
-  <div class="header-title">
-    <h2 id="display-kingdom">KINGDOM OF HAVENPORT</h2>
-    <span>Ruler: <strong id="display-ruler">Easton</strong> | <span id="mode-label">AI Campaign</span> | Year: <strong id="stat-year">1250</strong> AD</span>
-  </div>
-  <div class="stats-bar">
-    <div class="stat"><span class="ico">🪙</span><span id="stat-gold">1,450</span></div>
-    <div class="stat"><span class="ico">🌾</span><span id="stat-food">920</span></div>
-    <div class="stat"><span class="ico">🌲</span><span id="stat-wood">600</span></div>
-    <div class="stat"><span class="ico">🪨</span><span id="stat-stone">400</span></div>
-    <div class="stat"><span class="ico">🛡️</span><span id="stat-army">550</span></div>
-    <div class="stat"><span class="ico">👥</span><span id="stat-pop">3,200</span></div>
-  </div>
+ <div><h2 id="kingdomTitle">KINGDOMS AT WAR</h2><div>Ruler: <b id="ruler">Player</b> · Year <b id="year">1250</b></div></div>
+ <div class="stats">
+  <span class="stat">🪙 <b id="gold">1450</b></span>
+  <span class="stat">🌾 <b id="food">920</b></span>
+  <span class="stat">🌲 <b id="wood">600</b></span>
+  <span class="stat">🪨 <b id="stone">400</b></span>
+  <span class="stat">⚔️ <b id="army">550</b></span>
+  <span class="stat">👥 <b id="pop">3200</b></span>
+ </div>
 </header>
 
-<div class="main-layout">
-  <sidebar>
-    <button class="nav-btn active" data-tab="map"><span class="nav-icon">🗺️</span>Tactical Map</button>
-    <button class="nav-btn" data-tab="military"><span class="nav-icon">⚔️</span>Military & War</button>
-    <button class="nav-btn" data-tab="construction"><span class="nav-icon">🏗️</span>Construction</button>
-    <button class="nav-btn" data-tab="diplomacy"><span class="nav-icon">🤝</span>Trade & Diplomacy</button>
-    <button class="nav-btn" data-tab="overview"><span class="nav-icon">👑</span>Kingdom Stats</button>
-  </sidebar>
+<div class="layout">
+<aside>
+ <button class="nav active" data-tab="map">🗺️ Tactical Map</button>
+ <button class="nav" data-tab="military">⚔️ Military & War</button>
+ <button class="nav" data-tab="build">🏗️ Construction</button>
+ <button class="nav" data-tab="diplomacy">🤝 Trade & Diplomacy</button>
+ <button class="nav" data-tab="stats">👑 Kingdom Stats</button>
+</aside>
 
-  <main class="content-area">
-    <section id="tab-map" class="tab-pane active">
-      <div class="map-wrapper">
-        <div class="map-header">
-          <h3>THE VALE OF ASTORIA · WORLD MAP</h3>
-          <button class="btn-small" id="end-turn">Complete Turn & Advance Year</button>
-        </div>
-        <div class="canvas-container"><canvas id="worldCanvas" width="1200" height="760" aria-label="Interactive kingdom map"></canvas></div>
-        <div id="territory-details">Select a territory on the map to inspect it.</div>
-      </div>
-      <div class="dashboard-grid">
-        <div class="dash-card">
-          <h4>⚔️ Quick Attack</h4>
-          <p id="quick-target-desc">Select an enemy target on the map.</p>
-          <button class="btn-small" id="launch-invasion" style="background:#a52a2a">Launch Assault</button>
-        </div>
-        <div class="dash-card">
-          <h4>🤝 Quick Trade</h4>
-          <p>Exchange 100 Food for 50 Gold.</p>
-          <button class="btn-small" id="quick-trade">Execute Trade</button>
-        </div>
-        <div class="dash-card">
-          <h4>📜 Turn Activity Log</h4>
-          <div class="log-box" id="turn-log">Year 1250: Realm established. Awaiting your commands...</div>
-        </div>
-      </div>
-    </section>
+<main>
+<section class="tab active" id="map">
+ <div class="panel">
+  <div class="maphead"><h3>THE LANDS OF ASTORIA</h3><button class="gold" id="nextYear">ADVANCE YEAR</button></div>
+  <div class="mapwrap"><canvas id="world" width="1200" height="760"></canvas></div>
+  <div id="detail">Select a territory to view its details.</div>
+  <div class="muted">Gold borders: your kingdom · Red borders: enemy kingdoms · Select neighboring territories to interact with them.</div>
+ </div>
+ <div class="grid">
+  <div class="card"><h4>⚔️ Territory Action</h4><p id="targetInfo">Select an enemy territory on the map.</p><button class="red" id="attack">ATTACK SELECTED TERRITORY</button></div>
+  <div class="card"><h4>🪙 Trade</h4><p>Exchange resources with the market.</p><button class="gold" id="marketTrade">Sell 100 Food for 50 Gold</button></div>
+  <div class="card"><h4>📜 Kingdom Chronicle</h4><div class="log" id="log">1250: Your kingdom rises. Your story begins.</div></div>
+ </div>
+</section>
 
-    <section id="tab-military" class="tab-pane">
-      <div class="panel-box">
-        <h3>Military Barracks & Troop Training</h3>
-        <div class="build-row"><div><strong>Recruit 50 Spearmen</strong><p>Cost: 80 Gold, 20 Food (+50 Army)</p></div><button class="btn-small" id="recruit-spears">Train Spearmen</button></div>
-        <div class="build-row"><div><strong>Recruit 40 Knights</strong><p>Cost: 150 Gold, 50 Food (+80 Army)</p></div><button class="btn-small" id="recruit-knights">Train Knights</button></div>
-      </div>
-    </section>
+<section class="tab" id="military">
+ <div class="panel"><h3>ROYAL BARRACKS & MILITARY</h3><p>Recruit troops to defend your lands or conquer new territories.</p><div class="grid" id="unitList"></div></div>
+ <div class="panel"><h3>YOUR ARMY</h3><div id="armyList"></div></div>
+</section>
 
-    <section id="tab-construction" class="tab-pane">
-      <div class="panel-box">
-        <h3>Realm Buildings & Infrastructure</h3>
-        <div class="build-row"><div><strong>Farm</strong><p>Cost: 150 Gold, 50 Wood · Produces +60 Food/year</p></div><button class="btn-small" id="build-farm">Build Farm</button></div>
-        <div class="build-row"><div><strong>Lumber Mill</strong><p>Cost: 120 Gold, 30 Stone · Produces +50 Wood/year</p></div><button class="btn-small" id="build-mill">Build Mill</button></div>
-      </div>
-    </section>
+<section class="tab" id="build">
+ <div class="panel"><h3>CONSTRUCTION & DEVELOPMENT</h3><p>Build infrastructure to grow your economy and strengthen your kingdom.</p><div class="grid" id="buildingList"></div></div>
+ <div class="panel"><h3>DEVELOPMENT SUMMARY</h3><div id="buildingSummary"></div></div>
+</section>
 
-    <section id="tab-diplomacy" class="tab-pane">
-      <div class="panel-box">
-        <h3>Trade & Diplomatic Treaties</h3>
-        <div class="build-row"><div><strong>Sign Non-Aggression Pact</strong><p>Cost: 100 Gold · Prevents AI attacks for 5 years</p></div><button class="btn-small" id="sign-pact">Sign Pact</button></div>
-        <div class="status-note" id="pact-status">No active treaty.</div>
-      </div>
-    </section>
+<section class="tab" id="diplomacy">
+ <div class="panel"><h3>TRADE & DIPLOMACY</h3><p>Trade, form alliances, demand tribute, or declare war.</p><div id="diplomacyList"></div><div id="message">No active diplomatic agreements.</div></div>
+ <div class="panel"><h3>MARKETPLACE</h3>
+  <div class="grid">
+   <div class="card"><h4>Buy 100 Food</h4><p>Cost: 100 Gold</p><button class="gold" onclick="trade('gold','food',100,100)">BUY FOOD</button></div>
+   <div class="card"><h4>Buy 100 Wood</h4><p>Cost: 150 Gold</p><button class="gold" onclick="trade('gold','wood',150,100)">BUY WOOD</button></div>
+   <div class="card"><h4>Buy 100 Stone</h4><p>Cost: 180 Gold</p><button class="gold" onclick="trade('gold','stone',180,100)">BUY STONE</button></div>
+  </div>
+ </div>
+</section>
 
-    <section id="tab-overview" class="tab-pane">
-      <div class="panel-box">
-        <h3>Kingdom Status</h3>
-        <div class="overview-grid">
-          <div class="overview-stat"><strong>Capital</strong><span id="overview-capital">Havenport</span></div>
-          <div class="overview-stat"><strong>Provinces Controlled</strong><span id="overview-territories">1 / 5</span></div>
-          <div class="overview-stat"><strong>Population</strong><span id="overview-pop">3,200</span></div>
-          <div class="overview-stat"><strong>Army Strength</strong><span id="overview-army">550</span></div>
-          <div class="overview-stat"><strong>Farms</strong><span id="overview-farms">2</span></div>
-          <div class="overview-stat"><strong>Lumber Mills</strong><span id="overview-mills">1</span></div>
-        </div>
-      </div>
-    </section>
-  </main>
+<section class="tab" id="stats">
+ <div class="panel"><h3>YOUR KINGDOM</h3><div class="grid" id="overview"></div></div>
+ <div class="panel"><h3>ALL KINGDOMS</h3><div id="kingdomList"></div></div>
+ <div class="panel"><h3>SAVE YOUR CAMPAIGN</h3><button class="gold" id="save">SAVE GAME</button> <button class="gold" id="load">LOAD GAME</button> <button class="red" id="newGame">RETURN TO MENU</button></div>
+</section>
+</main>
 </div>
 
 <script>
 "use strict";
 
-const state = {
-  playerName:"Easton", realm:"Havenport", mode:"bots",
-  gold:1450, food:920, wood:600, stone:400, army:550,
-  population:3200, year:1250, farms:2, mills:1, pactUntil:0
+/* KINGDOM DEFINITIONS */
+const realms={
+ Valoria:{bonus:"Balanced kingdom",gold:100,food:0,wood:0,stone:0,military:0},
+ Ironhold:{bonus:"Military strength",gold:0,food:0,wood:0,stone:0,military:150},
+ Eldoria:{bonus:"Agricultural abundance",gold:0,food:250,wood:0,stone:0,military:0},
+ Oakdale:{bonus:"Forestry expertise",gold:0,food:0,wood:250,stone:0,military:0},
+ Havenport:{bonus:"Trade and naval wealth",gold:250,food:0,wood:0,stone:0,military:0},
+ Stormgarde:{bonus:"Mountain mining and defense",gold:0,food:0,wood:0,stone:250,military:0}
 };
-
-const mapCanvas = document.getElementById("worldCanvas");
-const ctx = mapCanvas.getContext("2d");
-let territories = [];
-let selectedTerritory = null;
-let logs = ["Year 1250: Realm established. Welcome, ruler."];
-const MAP_W = 1200, MAP_H = 760;
-
-const botTemplates = [
-  {name:"Ironhold Bastion",type:"Keep",x:490,y:185,garrison:450},
-  {name:"Eldoria Farmlands",type:"Valley",x:760,y:355,garrison:380},
-  {name:"Oakdale Timberlands",type:"Forest",x:935,y:555,garrison:410},
-  {name:"Stormgarde Peaks",type:"Mountain",x:930,y:175,garrison:590},
-  {name:"Westmere Crossing",type:"Frontier",x:285,y:535,garrison:520},
-  {name:"Dunwall Harbor",type:"Port",x:610,y:625,garrison:480}
+const names=["Valoria","Ironhold","Eldoria","Oakdale","Havenport","Stormgarde"];
+const units=[
+ {name:"Spearmen",cost:80,food:20,power:50,desc:"Affordable defensive infantry."},
+ {name:"Swordsmen",cost:130,food:35,power:75,desc:"Reliable heavy infantry."},
+ {name:"Pikemen",cost:110,food:30,power:65,desc:"Excellent against cavalry."},
+ {name:"Archers",cost:120,food:25,power:60,desc:"Ranged battlefield support."},
+ {name:"Crossbowmen",cost:170,food:35,power:85,desc:"Powerful armor-piercing ranged troops."},
+ {name:"Light Cavalry",cost:180,food:55,power:100,desc:"Fast units for raids and pursuit."},
+ {name:"Knights",cost:260,food:80,power:150,desc:"Elite heavy cavalry."},
+ {name:"Ballistas",cost:220,food:20,power:100,desc:"Siege weapons against fortifications."},
+ {name:"Catapults",cost:300,food:25,power:140,desc:"Long-range siege engines."},
+ {name:"Trebuchets",cost:420,food:30,power:210,desc:"Devastating castle attackers."},
+ {name:"Battering Rams",cost:260,food:20,power:130,desc:"Break down enemy gates."},
+ {name:"Siege Towers",cost:350,food:35,power:160,desc:"Help infantry assault castle walls."}
 ];
+const buildings=[
+ {name:"Farm",cost:150,wood:50,stone:0,desc:"+80 food each year",type:"food",gain:80},
+ {name:"Lumber Mill",cost:120,wood:0,stone:30,desc:"+65 wood each year",type:"wood",gain:65},
+ {name:"Mine",cost:180,wood:40,stone:0,desc:"+55 stone each year",type:"stone",gain:55},
+ {name:"Market",cost:220,wood:60,stone:30,desc:"+100 gold each year",type:"gold",gain:100},
+ {name:"Blacksmith",cost:250,wood:80,stone:60,desc:"+10% military recruitment strength",type:"military",gain:0},
+ {name:"Castle",cost:500,wood:150,stone:250,desc:"+150 defensive strength",type:"defense",gain:150},
+ {name:"Walls",cost:280,wood:100,stone:130,desc:"+90 defensive strength",type:"defense",gain:90},
+ {name:"Quarry",cost:190,wood:50,stone:20,desc:"+70 stone each year",type:"stone",gain:70},
+ {name:"University",cost:350,wood:100,stone:120,desc:"+10% yearly development bonus",type:"science",gain:0},
+ {name:"Shipyard",cost:300,wood:180,stone:80,desc:"Enables naval development",type:"naval",gain:0}
+];
+let game=null,selected=null,scale=1,offsetX=0,offsetY=0,dragging=false,lastX=0,lastY=0;
 
-function seeded(seed){
-  const n=Math.sin(seed*127.1+311.7)*43758.5453;
-  return n-Math.floor(n);
+function newGame(){
+ const playerName=document.getElementById("playerName").value.trim()||"Player";
+ const realm=document.getElementById("realm").value;
+ const count=Number(document.getElementById("bots").value);
+ const size=Number(document.getElementById("mapSize").value);
+ const bonus=realms[realm];
+ game={
+  name:playerName,realm,year:1250,mode:document.getElementById("mode").value,
+  difficulty:document.getElementById("difficulty").value,
+  gold:1450+bonus.gold,food:920+bonus.food,wood:600+bonus.wood,stone:400+bonus.stone,
+  army:550+bonus.military,pop:3200,buildings:{Farm:2},units:{Spearmen:300,Archers:100,Knights:50},
+  defense:100,territories:[],bots:[],treaties:{},war:{},history:[],size,
+  bonus:realm,turn:0
+ };
+ const used=[realm];
+ const available=names.filter(n=>n!==realm);
+ for(let i=0;i<count;i++){
+  const n=available[i%available.length];
+  game.bots.push({name:n,army:350+Math.floor(Math.random()*180),gold:800,territories:[],personality:i%3});
+  used.push(n);
+ }
+ const total=size,cols=10,rows=Math.ceil(total/cols);
+ const terrain=["Plains","Forest","Hills","Mountains","Riverlands","Farmland","Coast"];
+ const locations=["Ashford","Ravenmoor","Kingsfall","Westwatch","Goldmere","Thornfield","Stonehaven","Dunwall","Highcrest","Blackwater","Greenhollow","Northpass","Eagle Ridge","Silverbrook","Oakheart","Redcliff","Brightvale","Wolfden","Eastmarch","Dragonford","Frostgate","Sunfield","Ironwood","Mistvale","Kingsbridge","Oldcastle","Pinewatch","Stormpeak","Windmere","Deepwood","Riversend","Greyhaven","Fairmeadow","Longford","Crow's Nest","Whitehill","Dawnport","Emberfall","Southwatch","Moonvale","Foxglove","Barrowfield","Westhaven","Goldcrest","Highgarden","Blackridge","Northwood","Seabreak","Stonebridge","Rivermouth","Elderfield","Redhaven","Kingswood","Ashenvale","Winterhold","Brightwater","Ironpass","Greystone","Oakenshield","Stormwatch","Duskfall","Sunhaven","Thornwall","Silverkeep","Wolf's Crossing","Dragon's Rest","Misty Harbor","Greenstone","Eastgate","Raven's Peak","Deepwater","Westfield","Longreach","Frostwood","Oldbridge","Hearthstone","Goldport","Northwatch","Southport"];
+ for(let i=0;i<total;i++){
+  let owner="Neutral";
+  if(i===0)owner=realm;
+  else if(i<=count)owner=game.bots[i-1].name;
+  const col=i%cols,row=Math.floor(i/cols);
+  const t={id:i,name:locations[i%locations.length]+(i>=locations.length?" "+(Math.floor(i/locations.length)+1):""),owner,
+   terrain:terrain[Math.floor(Math.random()*terrain.length)],x:75+col*115+(row%2)*15,y:75+row*85,
+   gold:50+Math.floor(Math.random()*100),food:40+Math.floor(Math.random()*90),
+   defense:Math.floor(Math.random()*40),population:300+Math.floor(Math.random()*700),
+   type:["Village","Farm","Town","Castle","Mine","Port"][Math.floor(Math.random()*6)]};
+  game.territories.push(t);
+  if(owner!=="Neutral"&&owner!==realm){
+   const b=game.bots.find(x=>x.name===owner);if(b)b.territories.push(i);
+  }
+ }
+ game.territories[0].type="Capital";game.territories[0].defense=150;
+ for(let i=0;i<count;i++)game.bots[i].territories.push(i+1);
+ game.territories[0].owner=realm;
+ selected=0;scale=1;offsetX=0;offsetY=0;
+ document.getElementById("lobby").classList.add("hidden");
+ log("Your kingdom of "+realm+" has been established. "+realms[realm].bonus+".");
+ render();
 }
-function addLog(message){
-  logs.unshift(`[${state.year} AD] ${message}`);
-  logs=logs.slice(0,20);
-  document.getElementById("turn-log").innerHTML=logs.map(x=>escapeHTML(x)).join("<br>");
+function log(msg){
+ if(!game)return;
+ game.history.unshift("Year "+game.year+": "+msg);
+ game.history=game.history.slice(0,80);
+ const el=document.getElementById("log");el.innerHTML=game.history.map(x=>"<div>"+esc(x)+"</div>").join("");
 }
-function escapeHTML(s){
-  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function owned(){return game.territories.filter(t=>t.owner===game.realm)}
+function updateStats(){
+ for(const k of ["gold","food","wood","stone","army","pop","year"])
+  document.getElementById(k).textContent=game[k].toLocaleString();
+ document.getElementById("kingdomTitle").textContent="KINGDOM OF "+game.realm.toUpperCase();
+ document.getElementById("ruler").textContent=game.name;
 }
-function setText(id,value){document.getElementById(id).textContent=value;}
-function updateUI(){
-  ["gold","food","wood","stone","army","population"].forEach(k=>{
-    const id=k==="population"?"pop":k;
-    setText("stat-"+id,state[k].toLocaleString());
-  });
-  setText("stat-year",state.year);
-  setText("overview-pop",state.population.toLocaleString());
-  setText("overview-army",state.army.toLocaleString());
-  setText("overview-farms",state.farms);
-  setText("overview-mills",state.mills);
-  const owned=territories.filter(t=>t.owner==="player").length;
-  setText("overview-territories",`${owned} / ${territories.length}`);
-  setText("pact-status",state.pactUntil>=state.year?`Non-aggression pact active through ${state.pactUntil} AD.`:"No active treaty.");
-  updateSelectedInfo();
+function render(){
+ if(!game)return;
+ updateStats();drawMap();renderUnits();renderBuildings();renderDiplomacy();renderOverview();
+ document.getElementById("armyList").innerHTML=Object.entries(game.units).map(([n,v])=>`<div class="row"><b>${n}</b><span>${v.toLocaleString()} troops</span></div>`).join("");
 }
-function updateSelectedInfo(){
-  if(!selectedTerritory)return;
-  const owner=selectedTerritory.owner==="player"?"YOUR KINGDOM":"ENEMY";
-  setText("territory-details",`Selected Province: ${selectedTerritory.name}  |  Owner: ${owner}  |  Garrison: ${selectedTerritory.garrison}`);
-  setText("quick-target-desc",selectedTerritory.owner==="player"?"This territory is already yours.":`Target: ${selectedTerritory.name} · Defense: ${selectedTerritory.garrison}`);
-}
-function generateMap(){
-  const count=state.mode==="bots"?Number(document.getElementById("bot-count-select").value):4;
-  territories=[{id:0,name:state.realm,type:"Capital",owner:"player",x:270,y:330,garrison:state.army,banner:"YOUR CAPITAL"}];
-  botTemplates.slice(0,count).forEach((t,i)=>territories.push({...t,id:i+1,owner:"ai",banner:"ENEMY"}));
-  selectedTerritory=territories[1]||territories[0];
-  drawMap();updateUI();
-}
-
 function drawMap(){
-  const W=MAP_W,H=MAP_H;
-  ctx.clearRect(0,0,W,H);
-
-  // Full-bleed, hand-painted temperate kingdom landscape.
-  const base=ctx.createLinearGradient(0,0,W,H);
-  base.addColorStop(0,"#536d3d");
-  base.addColorStop(.22,"#829653");
-  base.addColorStop(.48,"#6f8749");
-  base.addColorStop(.76,"#496b3d");
-  base.addColorStop(1,"#304f35");
-  ctx.fillStyle=base;
-  ctx.fillRect(0,0,W,H);
-
-  // Broad natural landforms with softly blended edges.
-  const landforms=[
-    [170,135,270,170,"#91a45d"],
-    [480,105,255,145,"#748d4d"],
-    [825,285,315,205,"#879852"],
-    [410,525,330,190,"#526f40"],
-    [1030,625,270,150,"#71894a"],
-    [115,640,230,150,"#607d45"],
-    [640,390,280,190,"#77904c"]
-  ];
-  landforms.forEach(([x,y,rx,ry,color])=>{
-    const g=ctx.createRadialGradient(x-rx*.15,y-ry*.2,rx*.08,x,y,Math.max(rx,ry));
-    g.addColorStop(0,color);
-    g.addColorStop(1,"rgba(35,65,36,0)");
-    ctx.fillStyle=g;
-    ctx.beginPath();
-    ctx.ellipse(x,y,rx,ry,-.18,0,Math.PI*2);
-    ctx.fill();
-  });
-
-  // Fine terrain grain, grass flecks, soil patches and scattered stones.
-  for(let i=0;i<12500;i++){
-    const x=seeded(i+10)*W,y=seeded(i+9000)*H;
-    const r=.45+seeded(i+17000)*2.2;
-    const tone=seeded(i+24000);
-    ctx.fillStyle=tone>.78?"rgba(221,218,153,.20)":tone>.43?"rgba(24,48,27,.16)":"rgba(125,91,53,.10)";
-    ctx.beginPath();
-    ctx.ellipse(x,y,r,r*(.45+seeded(i+30000)*.6),seeded(i+35000),0,Math.PI*2);
-    ctx.fill();
-  }
-  for(let i=0;i<175;i++){
-    const x=seeded(i+41000)*W,y=seeded(i+51000)*H;
-    ctx.fillStyle="rgba(104,79,49,.10)";
-    ctx.beginPath();
-    ctx.ellipse(x,y,8+seeded(i+61000)*18,4+seeded(i+71000)*9,seeded(i+81000),0,Math.PI*2);
-    ctx.fill();
-  }
-
-  // Rolling hills with layered elevation contours and shaded slopes.
-  const hills=[
-    [180,365,170,82],[485,300,205,82],[840,510,205,88],
-    [1080,360,145,72],[350,115,140,58],[675,675,190,65],[75,85,115,48]
-  ];
-  hills.forEach(([x,y,rx,ry])=>{
-    const shade=ctx.createLinearGradient(x-rx,y-ry,x+rx,y+ry);
-    shade.addColorStop(0,"rgba(211,215,151,.22)");
-    shade.addColorStop(1,"rgba(24,52,31,.30)");
-    ctx.fillStyle=shade;
-    ctx.beginPath();
-    ctx.ellipse(x,y,rx,ry,-.2,0,Math.PI*2);
-    ctx.fill();
-    for(let n=0;n<5;n++){
-      ctx.strokeStyle=n%2?"rgba(29,61,34,.20)":"rgba(225,222,160,.24)";
-      ctx.lineWidth=n===0?2.5:1.3;
-      ctx.beginPath();
-      ctx.ellipse(x-5,y-5-n*7,rx*(.88-n*.13),ry*(.88-n*.13),-.2,0,Math.PI*2);
-      ctx.stroke();
-    }
-  });
-
-  // Lake basins, shorelines and marsh vegetation.
-  const lakes=[
-    [105,90,75,35],[1050,670,72,31],[650,80,52,25],
-    [360,420,39,19],[865,385,31,15]
-  ];
-  lakes.forEach(([x,y,rx,ry],i)=>{
-    ctx.fillStyle="rgba(24,43,34,.32)";
-    ctx.beginPath();
-    ctx.ellipse(x,y+6,rx+12,ry+10,-.25,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.fillStyle="#9c9b67";
-    ctx.beginPath();
-    ctx.ellipse(x,y,rx+5,ry+5,-.25,0,Math.PI*2);
-    ctx.fill();
-
-    const water=ctx.createLinearGradient(x-rx,y-ry,x+rx,y+ry);
-    water.addColorStop(0,"#315f70");
-    water.addColorStop(.45,"#79b5bd");
-    water.addColorStop(1,"#28566a");
-    ctx.fillStyle=water;
-    ctx.beginPath();
-    ctx.ellipse(x,y,rx,ry,-.25,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.strokeStyle="rgba(222,244,224,.58)";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.ellipse(x-3,y-2,rx*.68,ry*.58,-.25,0,Math.PI*2);
-    ctx.stroke();
-
-    for(let j=0;j<13;j++){
-      const a=seeded(i*100+j)*Math.PI*2;
-      const d=rx+5+seeded(j+i*30)*12;
-      const tx=x+Math.cos(a)*d;
-      const ty=y+Math.sin(a)*d*.55;
-      ctx.fillStyle="#526d3d";
-      ctx.beginPath();
-      ctx.arc(tx,ty,2+seeded(j+500)*2,0,Math.PI*2);
-      ctx.fill();
-    }
-  });
-
-  // Rocky mountain chains: layered foothills, crags, snow caps and cast shadows.
-  function peak(x,y,s){
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.scale(s,s);
-
-    ctx.fillStyle="rgba(16,27,23,.34)";
-    ctx.beginPath();
-    ctx.moveTo(4,-100);
-    ctx.lineTo(88,42);
-    ctx.lineTo(-80,42);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle="#555e58";
-    ctx.strokeStyle="#303b35";
-    ctx.lineWidth=2.8;
-    ctx.beginPath();
-    ctx.moveTo(0,-112);
-    ctx.lineTo(76,42);
-    ctx.lineTo(-77,42);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle="#899087";
-    ctx.beginPath();
-    ctx.moveTo(0,-112);
-    ctx.lineTo(-77,42);
-    ctx.lineTo(-25,24);
-    ctx.lineTo(-9,-18);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle="#3f4943";
-    ctx.beginPath();
-    ctx.moveTo(0,-112);
-    ctx.lineTo(76,42);
-    ctx.lineTo(17,17);
-    ctx.lineTo(7,-23);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle="#e4e6d8";
-    ctx.beginPath();
-    ctx.moveTo(0,-112);
-    ctx.lineTo(-25,-62);
-    ctx.lineTo(-10,-70);
-    ctx.lineTo(1,-48);
-    ctx.lineTo(14,-72);
-    ctx.lineTo(27,-58);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle="rgba(238,237,213,.55)";
-    ctx.lineWidth=1.5;
-    ctx.beginPath();
-    ctx.moveTo(-42,5);
-    ctx.lineTo(-18,-18);
-    ctx.lineTo(-4,2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Foothill ridges under the peaks.
-  [
-    [850,105,1.05],[940,125,1.2],[1035,155,.95],
-    [1110,205,.8],[785,185,.75],[95,520,.65],
-    [160,555,.8],[225,575,.55],[570,125,.55]
-  ].forEach(m=>{
-    ctx.fillStyle="rgba(49,58,45,.25)";
-    ctx.beginPath();
-    ctx.ellipse(m[0],m[1]+28,88*m[2],25*m[2],-.1,0,Math.PI*2);
-    ctx.fill();
-    peak(m[0],m[1],m[2]);
-  });
-
-  // Tree drawing uses individual layered crowns and small cast shadows.
-  function tree(x,y,s=1,kind=0){
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.scale(s,s);
-
-    ctx.fillStyle="rgba(18,30,19,.34)";
-    ctx.beginPath();
-    ctx.ellipse(4,5,12,5,0,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.fillStyle="#49351f";
-    ctx.fillRect(-2,-2,4,13);
-
-    if(kind===1){
-      ctx.fillStyle="#315c38";
-      ctx.beginPath();
-      ctx.arc(0,-14,13,0,Math.PI*2);
-      ctx.fill();
-
-      ctx.fillStyle="#477c49";
-      ctx.beginPath();
-      ctx.arc(-5,-18,8,0,Math.PI*2);
-      ctx.fill();
-
-      ctx.fillStyle="#6d9654";
-      ctx.beginPath();
-      ctx.arc(4,-21,6,0,Math.PI*2);
-      ctx.fill();
-    }else{
-      [
-        [-30,13,21,"#23472d"],
-        [-19,16,19,"#2e5a35"],
-        [-8,19,17,"#467747"]
-      ].forEach(([yy,w,h,c])=>{
-        ctx.fillStyle=c;
-        ctx.strokeStyle="#1b3b27";
-        ctx.lineWidth=1.2;
-        ctx.beginPath();
-        ctx.moveTo(0,yy-h);
-        ctx.lineTo(w,yy+h*.45);
-        ctx.lineTo(-w,yy+h*.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      ctx.fillStyle="rgba(177,204,119,.30)";
-      ctx.beginPath();
-      ctx.arc(-5,-20,4,0,Math.PI*2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function forest(cx,cy,count,radius,seed){
-    for(let i=0;i<count;i++){
-      const a=seeded(seed+i)*Math.PI*2;
-      const d=radius*Math.sqrt(seeded(seed+i+200));
-      tree(
-        cx+Math.cos(a)*d,
-        cy+Math.sin(a)*d*.66,
-        .62+seeded(seed+i+500)*.62,
-        seeded(seed+i+800)>.82?1:0
-      );
-    }
-  }
-
-  // Scattered copses, dense woodland belts and lone trees.
-  forest(600,190,72,126,100);
-  forest(390,565,62,130,300);
-  forest(770,610,42,98,500);
-  forest(175,245,40,94,700);
-  forest(1040,430,38,90,900);
-  forest(700,430,28,78,1100);
-
-  for(let i=0;i<105;i++){
-    const x=seeded(i+1200)*W;
-    const y=seeded(i+2300)*H;
-
-    if(
-      (x>500&&x<720&&y>120&&y<280)||
-      (x>280&&x<500&&y>490&&y<650)
-    )continue;
-
-    if(seeded(i+3300)>.45){
-      tree(
-        x,y,
-        .48+seeded(i+4300)*.42,
-        seeded(i+5300)>.7?1:0
-      );
-    }
-  }
-
-  // Meandering rivers with continuous curves, deep banks and bright highlights.
-  function river(points,width){
-    function path(){
-      ctx.beginPath();
-      ctx.moveTo(points[0][0],points[0][1]);
-
-      for(let i=1;i<points.length-1;i++){
-        const mx=(points[i][0]+points[i+1][0])/2;
-        const my=(points[i][1]+points[i+1][1])/2;
-        ctx.quadraticCurveTo(points[i][0],points[i][1],mx,my);
-      }
-
-      const last=points[points.length-1];
-      ctx.lineTo(last[0],last[1]);
-    }
-
-    ctx.lineCap="round";
-    ctx.lineJoin="round";
-
-    path();
-    ctx.strokeStyle="rgba(25,43,38,.48)";
-    ctx.lineWidth=width+15;
-    ctx.stroke();
-
-    path();
-    ctx.strokeStyle="#285a6b";
-    ctx.lineWidth=width+7;
-    ctx.stroke();
-
-    path();
-    ctx.strokeStyle="#4f91a0";
-    ctx.lineWidth=width;
-    ctx.stroke();
-
-    path();
-    ctx.strokeStyle="rgba(181,224,220,.58)";
-    ctx.lineWidth=Math.max(1.5,width*.22);
-    ctx.stroke();
-  }
-
-  river([
-    [0,230],[100,205],[160,170],[210,310],
-    [290,330],[365,345],[450,365],[520,385],
-    [490,470],[520,560],[590,650],[680,760]
-  ],13);
-
-  river([
-    [500,0],[535,75],[555,135],[480,190],
-    [525,230],[590,260],[650,300],[710,320],
-    [770,300],[820,265],[940,290]
-  ],9);
-
-  river([
-    [1200,490],[1130,470],[1090,455],[1060,550],
-    [1010,565],[960,585],[930,635],[900,680],[820,760]
-  ],7);
-
-  // Small stone fords and bridges where roads cross water.
-  [
-    [352,342],[520,383],[700,315],[963,580],[555,135]
-  ].forEach(([x,y])=>{
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(-.25);
-
-    ctx.fillStyle="rgba(22,31,27,.35)";
-    ctx.fillRect(-19,1,38,10);
-
-    ctx.fillStyle="#b9ad8c";
-    ctx.fillRect(-18,-3,36,7);
-
-    ctx.strokeStyle="#6c624c";
-    ctx.lineWidth=1;
-    ctx.strokeRect(-18,-3,36,7);
-
-    for(let k=-12;k<=12;k+=8){
-      ctx.beginPath();
-      ctx.moveTo(k,-3);
-      ctx.lineTo(k,4);
-      ctx.stroke();
-    }
-    ctx.restore();
-  });
-
-  // Dirt roads follow gentle curves between settlements.
-  territories.forEach((a,i)=>{
-    territories.slice(i+1).forEach((b,j)=>{
-      const bend=((i+j)%2?1:-1)*38;
-
-      ctx.beginPath();
-      ctx.moveTo(a.x,a.y);
-      ctx.quadraticCurveTo(
-        (a.x+b.x)/2+bend,
-        (a.y+b.y)/2-bend*.7,
-        b.x,b.y
-      );
-
-      ctx.strokeStyle="rgba(29,35,25,.46)";
-      ctx.lineWidth=13;
-      ctx.stroke();
-
-      ctx.strokeStyle="#725b37";
-      ctx.lineWidth=9;
-      ctx.stroke();
-
-      ctx.strokeStyle="#c4a875";
-      ctx.lineWidth=6;
-      ctx.stroke();
-
-      ctx.strokeStyle="rgba(239,218,165,.55)";
-      ctx.lineWidth=1.2;
-      ctx.setLineDash([4,10]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    });
-  });
-
-  // Fine contour marks, meadow details and edge vignette.
-  for(let i=0;i<85;i++){
-    const x=seeded(i+6100)*W;
-    const y=seeded(i+7100)*H;
-
-    ctx.strokeStyle="rgba(229,224,163,.17)";
-    ctx.lineWidth=1;
-    ctx.beginPath();
-    ctx.arc(x,y,5+seeded(i+8100)*12,.15,2.3);
-    ctx.stroke();
-  }
-
-  const vignette=ctx.createRadialGradient(
-    W/2,H/2,250,
-    W/2,H/2,790
-  );
-  vignette.addColorStop(0,"rgba(0,0,0,0)");
-  vignette.addColorStop(1,"rgba(8,19,14,.40)");
-  ctx.fillStyle=vignette;
-  ctx.fillRect(0,0,W,H);
-
-  ctx.strokeStyle="rgba(20,38,26,.88)";
-  ctx.lineWidth=14;
-  ctx.strokeRect(5,5,W-10,H-10);
-
-  ctx.strokeStyle="rgba(218,188,105,.92)";
-  ctx.lineWidth=3;
-  ctx.strokeRect(13,13,W-26,H-26);
-
-  // Territory markers retain the original ownership glow.
-  territories.forEach(t=>{
-    const selected=selectedTerritory&&selectedTerritory.id===t.id;
-    const player=t.owner==="player";
-    const glow=player?"#ffdc16":"#ff3434";
-
-    const x=t.x-79,y=t.y-48,w=158,h=96;
-
-    ctx.save();
-    ctx.shadowColor=glow;
-    ctx.shadowBlur=selected?42:26;
-
-    ctx.fillStyle="rgba(17,24,19,.88)";
-    ctx.strokeStyle=glow;
-    ctx.lineWidth=selected?6:4;
-
-    roundedRect(x,y,w,h,11);
-    ctx.fill();
-    ctx.stroke();
-    ctx.shadowBlur=0;
-
-    ctx.fillStyle=player?"#9d7718":"#8e2928";
-    roundedRect(x+4,y+4,w-8,25,8);
-    ctx.fill();
-
-    ctx.fillStyle="#fff";
-    ctx.font="bold 12px Arial";
-    ctx.textAlign="center";
-    ctx.fillText(player?"YOUR KINGDOM":"ENEMY",t.x,y+21);
-
-    ctx.fillStyle="#f4eedc";
-    ctx.font="bold 13px Arial";
-    ctx.fillText(t.name,t.x,y+57,146);
-
-    ctx.fillStyle=player?"#ffdf62":"#ff8c82";
-    ctx.font="bold 12px Arial";
-    ctx.fillText(`DEF: ${t.garrison}`,t.x,y+79);
-
-    ctx.restore();
-  });
+ const c=document.getElementById("world"),ctx=c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ const g=ctx.createLinearGradient(0,0,1200,760);g.addColorStop(0,"#668354");g.addColorStop(1,"#304c36");
+ ctx.fillStyle=g;ctx.fillRect(0,0,1200,760);
+ // Rivers
+ ctx.strokeStyle="#74a8b5";ctx.lineWidth=13;ctx.globalAlpha=.7;ctx.beginPath();
+ ctx.moveTo(0,270);ctx.bezierCurveTo(300,190,390,430,650,350);ctx.bezierCurveTo(850,280,900,490,1200,410);ctx.stroke();ctx.globalAlpha=1;
+ // Forests, mountains, hills and roads
+ for(let i=0;i<95;i++){
+  let x=(i*137)%1180,y=(i*83)%730;
+  if(i%3===0){ctx.fillStyle="#24452d";ctx.beginPath();ctx.moveTo(x,y-15);ctx.lineTo(x-12,y+10);ctx.lineTo(x+12,y+10);ctx.fill();ctx.fillRect(x-3,y+8,6,7);}
+  else if(i%3===1){ctx.fillStyle="#777d70";ctx.beginPath();ctx.moveTo(x-15,y+10);ctx.lineTo(x,y-19);ctx.lineTo(x+17,y+10);ctx.fill();ctx.strokeStyle="#ded7c0";ctx.lineWidth=2;ctx.stroke();}
+  else{ctx.fillStyle="#81905c";ctx.beginPath();ctx.ellipse(x,y,14,7,0,0,Math.PI*2);ctx.fill();}
+ }
+ ctx.strokeStyle="#c9ae75";ctx.lineWidth=4;ctx.setLineDash([12,9]);ctx.beginPath();ctx.moveTo(30,600);ctx.quadraticCurveTo(450,300,750,500);ctx.quadraticCurveTo(930,620,1170,150);ctx.stroke();ctx.setLineDash([]);
+ // Territory markers
+ game.territories.forEach(t=>{
+  const mine=t.owner===game.realm,enemy=game.bots.some(b=>b.name===t.owner);
+  const color=mine?"#f4ce27":enemy?"#d94136":"#d4c69b";
+  ctx.shadowColor=color;ctx.shadowBlur=mine||enemy?14:0;
+  ctx.fillStyle=mine?"#e7c53b":enemy?"#b94035":"#d6cba9";
+  ctx.strokeStyle=color;ctx.lineWidth=mine||enemy?5:2;
+  ctx.beginPath();ctx.arc(t.x,t.y,19,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.fillStyle="#201e16";ctx.font="bold 11px Georgia";ctx.textAlign="center";
+  ctx.fillText(t.name.length>13?t.name.slice(0,12):t.name,t.x,t.y+34);
+  if(t.type==="Castle"||t.type==="Capital")ctx.fillText("♜",t.x,t.y+5);
+  else if(t.type==="Port")ctx.fillText("⚓",t.x,t.y+5);
+  else if(t.type==="Mine")ctx.fillText("⛏",t.x,t.y+5);
+  else if(t.type==="Farm")ctx.fillText("🌾",t.x,t.y+5);
+  else ctx.fillText("●",t.x,t.y+4);
+  if(t.id===selected){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,27,0,Math.PI*2);ctx.stroke();}
+ });
 }
-
-function roundedRect(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.roundRect(x,y,w,h,r);
+function selectTerritory(id){
+ selected=id;const t=game.territories[id];if(!t)return;
+ document.getElementById("detail").textContent=`${t.name} · ${t.owner} · ${t.type} · ${t.terrain} · Defense ${t.defense} · Population ${t.population}`;
+ document.getElementById("targetInfo").textContent=t.owner===game.realm?"This territory belongs to you.":`${t.name} is controlled by ${t.owner}.`;
+ drawMap();
 }
-
-function switchTab(name){
-  document.querySelectorAll(".tab-pane").forEach(el=>
-    el.classList.toggle("active",el.id==="tab-"+name)
-  );
-  document.querySelectorAll(".nav-btn").forEach(el=>
-    el.classList.toggle("active",el.dataset.tab===name)
-  );
-  if(name==="map")drawMap();
-}
-
-function enterGame(){
-  const name=document.getElementById("player-name-input").value.trim();
-  if(!name){
-    alert("Please enter a ruler name.");
-    return;
-  }
-
-  state.playerName=name;
-  state.realm=document.getElementById("realm-select").value;
-  state.mode=document.getElementById("game-mode-select").value;
-
-  setText("display-kingdom","KINGDOM OF "+state.realm.toUpperCase());
-  setText("display-ruler",state.playerName);
-  setText("overview-capital",state.realm);
-
-  setText(
-    "mode-label",
-    state.mode==="bots"
-      ?"AI Campaign"
-      :"Multiplayer Room "+document.getElementById("room-code-input").value
-  );
-
-  document.getElementById("lobby-screen").classList.add("hidden");
-  generateMap();
-  updateUI();
-}
-
-function recruit(amount,goldCost,foodCost,label){
-  if(state.gold<goldCost||state.food<foodCost){
-    alert("Insufficient gold or food.");
-    return;
-  }
-
-  state.gold-=goldCost;
-  state.food-=foodCost;
-  state.army+=amount;
-
-  addLog(`Recruited ${label}. Army increased by ${amount}.`);
-  updateUI();
-  drawMap();
-}
-
-function build(kind){
-  const isFarm=kind==="farm";
-  const goldCost=isFarm?150:120;
-  const woodCost=isFarm?50:0;
-  const stoneCost=isFarm?0:30;
-
-  if(
-    state.gold<goldCost||
-    state.wood<woodCost||
-    state.stone<stoneCost
-  ){
-    alert("Insufficient resources.");
-    return;
-  }
-
-  state.gold-=goldCost;
-  state.wood-=woodCost;
-  state.stone-=stoneCost;
-
-  if(isFarm)state.farms++;
-  else state.mills++;
-
-  addLog(`Constructed a new ${isFarm?"farm":"lumber mill"}.`);
-  updateUI();
-}
-
-function quickTrade(){
-  if(state.food<100){
-    alert("Not enough food.");
-    return;
-  }
-
-  state.food-=100;
-  state.gold+=50;
-
-  addLog("Traded 100 Food for 50 Gold.");
-  updateUI();
-}
-
-function signPact(){
-  if(state.gold<100){
-    alert("Not enough gold.");
-    return;
-  }
-
-  state.gold-=100;
-  state.pactUntil=state.year+5;
-
-  addLog("Signed a five-year non-aggression pact.");
-  updateUI();
-}
-
-function invade(){
-  if(!selectedTerritory||selectedTerritory.owner==="player"){
-    alert("Select an enemy territory first.");
-    return;
-  }
-
-  const enemy=selectedTerritory;
-
-  if(state.army<enemy.garrison){
-    state.army=Math.max(0,state.army-60);
-    addLog(`Defeat: ${enemy.name} repelled your assault.`);
-  }else{
-    const losses=Math.floor(enemy.garrison*.35);
-    state.army-=losses;
-    enemy.owner="player";
-    enemy.banner="YOURS";
-
-    addLog(`Victory! Conquered ${enemy.name}. Lost ${losses} troops.`);
-  }
-
-  updateUI();
-  drawMap();
-}
-
-function endTurn(){
-  state.year++;
-
-  state.gold+=250+state.farms*40;
-  state.food+=180+state.farms*60;
-  state.wood+=120+state.mills*25;
-  state.stone+=90;
-  state.population+=150;
-
-  territories.forEach(t=>{
-    if(t.owner==="ai"){
-      t.garrison+=Math.floor(seeded(t.id*state.year+17)*25)+10;
-    }
-  });
-
-  if(state.pactUntil<state.year){
-    addLog(`Year ${state.year} began. Taxes collected; rival garrisons strengthened.`);
-  }else{
-    addLog(`Year ${state.year} began. Your non-aggression pact remains active.`);
-  }
-
-  updateUI();
-  drawMap();
-}
-
-// UI events.
-document.getElementById("game-mode-select").addEventListener("change",e=>{
-  const bots=e.target.value==="bots";
-
-  document.getElementById("bot-count-group").classList.toggle("hidden",!bots);
-  document.getElementById("room-code-group").classList.toggle("hidden",bots);
+const canvas=document.getElementById("world");
+canvas.addEventListener("click",e=>{
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*760/r.height;
+ let best=null,dist=35;
+ game.territories.forEach(t=>{let d=Math.hypot(t.x-x,t.y-y);if(d<dist){dist=d;best=t;}});
+ if(best)selectTerritory(best.id);
 });
-
-document.getElementById("enter-game").addEventListener("click",enterGame);
-
-document.querySelectorAll(".nav-btn").forEach(btn=>
-  btn.addEventListener("click",()=>switchTab(btn.dataset.tab))
-);
-
-document.getElementById("end-turn").addEventListener("click",endTurn);
-document.getElementById("launch-invasion").addEventListener("click",invade);
-document.getElementById("quick-trade").addEventListener("click",quickTrade);
-
-document.getElementById("recruit-spears").addEventListener("click",()=>
-  recruit(50,80,20,"50 spearmen")
-);
-
-document.getElementById("recruit-knights").addEventListener("click",()=>
-  recruit(80,150,50,"40 knights")
-);
-
-document.getElementById("build-farm").addEventListener("click",()=>build("farm"));
-document.getElementById("build-mill").addEventListener("click",()=>build("mill"));
-document.getElementById("sign-pact").addEventListener("click",signPact);
-
-mapCanvas.addEventListener("click",event=>{
-  const rect=mapCanvas.getBoundingClientRect();
-
-  const x=(event.clientX-rect.left)*MAP_W/rect.width;
-  const y=(event.clientY-rect.top)*MAP_H/rect.height;
-
-  for(const t of territories){
-    if(
-      x>=t.x-79&&x<=t.x+79&&
-      y>=t.y-48&&y<=t.y+48
-    ){
-      selectedTerritory=t;
-      updateSelectedInfo();
-      drawMap();
-      return;
-    }
+function renderUnits(){
+ document.getElementById("unitList").innerHTML=units.map((u,i)=>`<div class="card"><h4>${u.name}</h4><p>${u.desc}<br>Strength: ${u.power}<br>Cost: ${u.cost} Gold, ${u.food} Food</p><button class="gold" onclick="recruit(${i})">RECRUIT</button></div>`).join("");
+}
+function recruit(i){
+ const u=units[i];if(game.gold<u.cost||game.food<u.food){log("Not enough resources to recruit "+u.name+".");return;}
+ game.gold-=u.cost;game.food-=u.food;game.units[u.name]=(game.units[u.name]||0)+u.power;game.army+=u.power;
+ log("Recruited "+u.name+".");render();
+}
+function renderBuildings(){
+ document.getElementById("buildingList").innerHTML=buildings.map((b,i)=>`<div class="card"><h4>${b.name}</h4><p>${b.desc}<br>Cost: ${b.cost} Gold, ${b.wood} Wood, ${b.stone} Stone</p><button class="gold" onclick="build(${i})">CONSTRUCT</button></div>`).join("");
+ document.getElementById("buildingSummary").innerHTML=Object.entries(game.buildings).map(([n,v])=>`<div class="row"><b>${n}</b><span>${v} built</span></div>`).join("");
+}
+function build(i){
+ const b=buildings[i];
+ if(game.gold<b.cost||game.wood<b.wood||game.stone<b.stone){log("Not enough resources to build "+b.name+".");return;}
+ game.gold-=b.cost;game.wood-=b.wood;game.stone-=b.stone;
+ game.buildings[b.name]=(game.buildings[b.name]||0)+1;
+ if(b.type==="defense")game.defense+=b.gain;
+ log("Constructed a "+b.name+".");render();
+}
+function trade(from,to,cost,gain){
+ if(game[from]<cost){log("Not enough "+from+".");return;}
+ game[from]-=cost;game[to]+=gain;log("Market trade completed.");render();
+}
+function attack(){
+ const t=game.territories[selected];
+ if(!t||t.owner===game.realm){log("Select an enemy or neutral territory first.");return;}
+ if(game.army<100){log("You need at least 100 army strength to attack.");return;}
+ let power=game.army*(.25+Math.random()*.18);
+ let enemy= t.defense+ (game.bots.find(b=>b.name===t.owner)?.army||100)*(.25+Math.random()*.15);
+ const terrainBonus=t.terrain==="Mountains"?1.4:t.terrain==="Hills"?1.2:1;
+ enemy*=terrainBonus;
+ if(power>enemy){
+  const old=t.owner;t.owner=game.realm;t.defense=Math.max(20,t.defense-20);
+  game.army=Math.max(80,game.army-Math.floor(enemy*.18));
+  game.gold+=t.gold;game.food+=t.food;
+  const bot=game.bots.find(b=>b.name===old);
+  if(bot){bot.territories=bot.territories.filter(id=>id!==t.id);bot.army=Math.max(50,bot.army-Math.floor(enemy*.2));}
+  log("Victory! You conquered "+t.name+".");
+ }else{
+  game.army=Math.max(50,game.army-Math.floor(power*.35));
+  log("Your attack on "+t.name+" failed. Your army suffered losses.");
+ }
+ render();selectTerritory(selected);
+}
+function renderDiplomacy(){
+ document.getElementById("diplomacyList").innerHTML=game.bots.map((b,i)=>{
+  const treaty=game.treaties[b.name];
+  return `<div class="row"><div><b>${b.name}</b><p>Army: ${b.army} · Territories: ${b.territories.length} · ${treaty||"No treaty"}</p></div><div><button class="gold" onclick="diplomacy(${i},'trade')">TRADE</button> <button class="gold" onclick="diplomacy(${i},'alliance')">ALLIANCE</button> <button class="red" onclick="diplomacy(${i},'war')">DECLARE WAR</button></div></div>`;
+ }).join("");
+}
+function diplomacy(i,action){
+ const b=game.bots[i];
+ if(action==="trade"){
+  if(game.gold<100){log("Need 100 gold to trade.");return;}
+  game.gold-=100;game.food+=150;b.gold+=50;log("Traded with "+b.name+".");
+ }else if(action==="alliance"){
+  if(game.gold<150){log("Need 150 gold to offer an alliance.");return;}
+  game.gold-=150;game.treaties[b.name]="Alliance";game.war[b.name]=false;log("Alliance formed with "+b.name+".");
+ }else{
+  delete game.treaties[b.name];game.war[b.name]=true;log("War declared against "+b.name+"!");
+ }
+ render();
+}
+function renderOverview(){
+ const count=owned().length;
+ const data=[["Capital",game.realm],["Territories",count],["Army",game.army],["Population",game.pop],["Defense",game.defense],["Year",game.year],["Buildings",Object.values(game.buildings).reduce((a,b)=>a+b,0)],["AI rivals",game.bots.length]];
+ document.getElementById("overview").innerHTML=data.map(([a,b])=>`<div class="card"><h4>${a}</h4><strong>${b}</strong></div>`).join("");
+ document.getElementById("kingdomList").innerHTML=game.bots.map(b=>`<div class="row"><b>${b.name}</b><span>Army ${b.army} · ${b.territories.length} territories</span></div>`).join("");
+}
+function advanceYear(){
+ game.year++;game.turn++;
+ let income={gold:0,food:0,wood:0,stone:0};
+ game.territories.filter(t=>t.owner===game.realm).forEach(t=>{
+  income.gold+=t.gold;income.food+=t.food;
+  if(t.terrain==="Forest")income.wood+=15;
+  if(t.terrain==="Mountains")income.stone+=15;
+ });
+ game.gold+=income.gold+((game.buildings.Market||0)*100)+Math.floor(game.pop/100);
+ game.food+=income.food+((game.buildings.Farm||0)*80)-Math.floor(game.pop/100);
+ game.wood+=(game.buildings["Lumber Mill"]||0)*65;
+ game.stone+=((game.buildings.Mine||0)*55)+((game.buildings.Quarry||0)*70);
+ game.pop+=Math.floor(owned().length*25);
+ game.defense+=(game.buildings.Castle||0)*0;
+ // AI kingdoms develop and occasionally expand
+ game.bots.forEach(b=>{
+  b.gold+=100+Math.floor(Math.random()*100);
+  b.army+=Math.floor(Math.random()*45)+(game.difficulty==="Hard"?20:0);
+  if(Math.random()<.45){
+   const candidates=game.territories.filter(t=>t.owner==="Neutral");
+   if(candidates.length){
+    const t=candidates[Math.floor(Math.random()*candidates.length)];
+    t.owner=b.name;b.territories.push(t.id);
+   }
   }
+  if(Math.random()<.16){
+   const yours=owned().filter(t=>Math.abs(t.id-b.territories[0])<12);
+   if(yours.length&&!game.treaties[b.name]){
+    const t=yours[Math.floor(Math.random()*yours.length)];
+    if(b.army>game.defense*.3){t.owner=b.name;b.army-=50;game.army=Math.max(50,game.army-30);log(b.name+" launched a raid near "+t.name+".");}
+   }
+  }
+ });
+ if(game.food<0){game.pop=Math.max(100,game.pop-150);game.food=0;log("Food shortages reduced your population.");}
+ log("A new year begins. Your economy produces resources.");
+ render();
+}
+function saveGame(){
+ localStorage.setItem("kingdomsAtWarSave",JSON.stringify(game));log("Campaign saved on this device.");
+}
+function loadGame(){
+ const s=localStorage.getItem("kingdomsAtWarSave");
+ if(!s){log("No saved campaign found on this device.");return;}
+ try{game=JSON.parse(s);selected=0;log("Campaign loaded.");render();}catch(e){log("Save file could not be loaded.");}
+}
+document.getElementById("start").onclick=newGame;
+document.getElementById("mode").onchange=e=>document.getElementById("roomField").classList.toggle("hidden",e.target.value!=="multi");
+document.getElementById("attack").onclick=attack;
+document.getElementById("nextYear").onclick=advanceYear;
+document.getElementById("marketTrade").onclick=()=>trade("food","gold",100,50);
+document.getElementById("save").onclick=saveGame;
+document.getElementById("load").onclick=loadGame;
+document.getElementById("newGame").onclick=()=>{document.getElementById("lobby").classList.remove("hidden");};
+document.querySelectorAll(".nav").forEach(btn=>btn.onclick=()=>{
+ document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");document.getElementById(btn.dataset.tab).classList.add("active");
 });
-
-// Start with the lobby visible and a preview map ready behind it.
-generateMap();
 </script>
 </body>
 </html>
