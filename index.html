@@ -748,12 +748,13 @@
             document.getElementById('quick-target-desc').innerHTML = `Target: ${selectedTerritory.name} (Def: ${selectedTerritory.garrison})`;
         }
 
+        // PROCEDURAL NATURAL TERRAIN RENDERER (ORGANIC MOUNTAINS & FORESTS WITH NO TRIANGLES)
         function drawMap() {
             const canvas = document.getElementById('worldCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // Procedural Aged Parchment Gradient Base
+            // 1. Aged Parchment Radial Base
             let bgGrad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, 600);
             bgGrad.addColorStop(0, '#f9f1d9');
             bgGrad.addColorStop(0.6, '#edd9b0');
@@ -761,15 +762,15 @@
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Vignette Edges
+            // 2. Vignette Edges
             let vignette = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 200, canvas.width/2, canvas.height/2, 550);
             vignette.addColorStop(0, 'rgba(0,0,0,0)');
             vignette.addColorStop(1, 'rgba(60, 40, 20, 0.35)');
             ctx.fillStyle = vignette;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Cartography Grid
-            ctx.strokeStyle = 'rgba(140, 110, 70, 0.2)';
+            // 3. Faint Cartography Grid
+            ctx.strokeStyle = 'rgba(140, 110, 70, 0.15)';
             ctx.lineWidth = 1;
             for(let x = 0; x < canvas.width; x += 60) {
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
@@ -778,29 +779,67 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Mountain Ranges
-            ctx.fillStyle = '#6b5e4f';
-            ctx.strokeStyle = '#2c251d';
+            // 4. ORGANIC HAND-DRAWN MOUNTAIN RANGES (Using Smooth Bézier Curves & Shading)
+            ctx.fillStyle = '#786b5b';
+            ctx.strokeStyle = '#322920';
             ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(780, 110); ctx.lineTo(830, 40); ctx.lineTo(890, 110);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
 
+            // Mountain Peak 1
             ctx.beginPath();
-            ctx.moveTo(850, 110); ctx.lineTo(900, 50); ctx.lineTo(960, 110);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.moveTo(760, 140);
+            ctx.bezierCurveTo(780, 90, 810, 60, 830, 45);
+            ctx.bezierCurveTo(850, 70, 880, 100, 910, 140);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
-            // Pine Forests
-            ctx.fillStyle = '#3f5e38';
-            ctx.strokeStyle = '#1b2b17';
-            ctx.lineWidth = 1.5;
-            for(let fx = 540; fx <= 660; fx += 26) {
+            // Mountain Ridge Shadow / Snow Cap
+            ctx.fillStyle = '#bfae96';
+            ctx.beginPath();
+            ctx.moveTo(830, 45);
+            ctx.bezierCurveTo(840, 65, 855, 95, 875, 115);
+            ctx.bezierCurveTo(850, 100, 840, 80, 830, 45);
+            ctx.closePath();
+            ctx.fill();
+
+            // Mountain Peak 2 (Adjacent)
+            ctx.fillStyle = '#675c4e';
+            ctx.beginPath();
+            ctx.moveTo(830, 145);
+            ctx.bezierCurveTo(860, 95, 890, 75, 915, 60);
+            ctx.bezierCurveTo(935, 85, 955, 115, 980, 145);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 5. ORGANIC LUSH PINE FORESTS (Cluster of soft-curved pine trees)
+            function drawPineTree(px, py) {
+                ctx.fillStyle = '#3a5a31';
+                ctx.strokeStyle = '#182613';
+                ctx.lineWidth = 1.5;
+                // Tree canopy layers
                 ctx.beginPath();
-                ctx.moveTo(fx, 150); ctx.lineTo(fx + 10, 100); ctx.lineTo(fx + 20, 150);
-                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.moveTo(px, py - 35);
+                ctx.bezierCurveTo(px - 15, py - 15, px - 20, py - 5, px - 12, py);
+                ctx.bezierCurveTo(px - 6, py + 5, px + 6, py + 5, px + 12, py);
+                ctx.bezierCurveTo(px + 20, py - 5, px + 15, py - 15, px, py - 35);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Trunk
+                ctx.fillStyle = '#4a3319';
+                ctx.fillRect(px - 2.5, py, 5, 8);
             }
 
-            // Gold Border Frame
+            // Render natural cluster of trees
+            let forestCoords = [
+                [530, 120], [550, 110], [570, 125], [590, 115], [610, 130],
+                [545, 140], [565, 135], [585, 145], [605, 140], [625, 135]
+            ];
+            forestCoords.forEach(c => drawPineTree(c[0], c[1]));
+
+            // 6. Double Gold Cartography Border Frame
             ctx.strokeStyle = '#8b6508';
             ctx.lineWidth = 3;
             ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
@@ -808,7 +847,7 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(17, 17, canvas.width - 34, canvas.height - 34);
 
-            // Trade Roads
+            // 7. Winding Gold-Dashed Trade Roads
             ctx.strokeStyle = '#b8860b';
             ctx.lineWidth = 2.5;
             ctx.setLineDash([8, 6]);
@@ -822,7 +861,7 @@
             }
             ctx.setLineDash([]);
 
-            // Territory Cards
+            // 8. Territory Cards with Glowing Gold ("YOURS") & Glowing Red ("ENEMY") Auras
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
                 let cardWidth = 120;
