@@ -748,7 +748,7 @@
             document.getElementById('quick-target-desc').innerHTML = `Target: ${selectedTerritory.name} (Def: ${selectedTerritory.garrison})`;
         }
 
-        // FULL PROCEDURAL TABLETOP CARTOGRAPHY RENDERER
+        // FULL PROCEDURAL TABLETOP CARTOGRAPHY RENDERER (RIGHT-SIDE UP MOUNTAINS)
         function drawMap() {
             const canvas = document.getElementById('worldCanvas');
             if (!canvas) return;
@@ -796,45 +796,46 @@
             ctx.bezierCurveTo(520, 280, 600, 240, 680, 180);
             ctx.stroke();
 
-            // 5. EXTENSIVE ORGANIC MOUNTAIN RANGES (Top Right & Bottom Right)
+            // 5. CORRECTED RIGHT-SIDE UP ORGANIC MOUNTAIN RANGES
             function drawMountain(mx, my, scale = 1) {
                 ctx.save();
                 ctx.translate(mx, my);
                 ctx.scale(scale, scale);
 
-                // Rocky Body
+                // Rocky Body (Peaks pointing UP correctly)
                 ctx.fillStyle = '#786b5b';
                 ctx.strokeStyle = '#2c251d';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(0, 70);
-                ctx.bezierCurveTo(-15, 30, -35, 10, -50, 0);
-                ctx.bezierCurveTo(-20, 20, 20, 20, 50, 0);
-                ctx.bezierCurveTo(35, 10, 15, 30, 0, 70);
+                ctx.moveTo(0, -60); // Peak pointing UP
+                ctx.bezierCurveTo(20, -20, 45, 0, 60, 20); // Right slope down to base
+                ctx.lineTo(-60, 20); // Bottom base line
+                ctx.bezierCurveTo(-45, 0, -20, -20, 0, -60); // Left slope up to peak
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
 
-                // Ridge Shadow / Highlight
+                // Ridge Shadow / Highlight on left slope
                 ctx.fillStyle = '#bfae96';
                 ctx.beginPath();
-                ctx.moveTo(-50, 0);
-                ctx.bezierCurveTo(-35, 15, -15, 35, 0, 70);
-                ctx.bezierCurveTo(-10, 45, -25, 25, -50, 0);
+                ctx.moveTo(0, -60);
+                ctx.bezierCurveTo(-15, -20, -35, 0, -60, 20);
+                ctx.lineTo(-40, 20);
+                ctx.bezierCurveTo(-25, 0, -10, -20, 0, -60);
                 ctx.closePath();
                 ctx.fill();
 
                 ctx.restore();
             }
 
-            // Draw Mountain Chain
+            // Draw Mountain Chain right-side up
             drawMountain(780, 120, 1.2);
             drawMountain(840, 95, 1.4);
             drawMountain(910, 130, 1.1);
             drawMountain(870, 170, 1.3);
             drawMountain(740, 160, 0.9);
 
-            // 6. LUSH PROCEDURAL PINE FORESTS (Scattered across the map)
+            // 6. LUSH PROCEDURAL PINE FORESTS
             function drawPineTree(px, py) {
                 ctx.fillStyle = '#3a5a31';
                 ctx.strokeStyle = '#182613';
@@ -854,7 +855,6 @@
                 ctx.fillRect(px - 2, py, 4, 7);
             }
 
-            // Scatter forest clusters across multiple regions
             let forestCluster1 = [
                 [520, 140], [540, 130], [560, 145], [580, 135], [600, 150],
                 [530, 160], [550, 155], [570, 165], [590, 160], [610, 150]
