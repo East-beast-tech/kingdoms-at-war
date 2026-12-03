@@ -3,1488 +3,551 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kingdoms at War V2</title>
+<title>Kingdoms at War — Medieval Strategy</title>
 <style>
-:root {
-  --bg:#111a19;
-  --panel:#202e2b;
-  --panel2:#293a34;
-  --gold:#d8b875;
-  --text:#eee5d2;
-  --muted:#aeb8a9;
-  --border:#53675b;
-  --green:#668e60;
-  --red:#a85149;
-  --blue:#537d99;
-}
-* {box-sizing:border-box}
-body {
-  margin:0;
-  background:radial-gradient(ellipse at top,#31453b,#101817 70%);
-  color:var(--text);
-  font-family:Georgia,serif;
-}
-button,select {font:inherit}
-button {
-  cursor:pointer;
-  color:var(--text);
-  background:#465c4d;
-  border:1px solid #859276;
-  padding:9px 12px;
-  border-radius:7px;
-}
-button:hover {background:#637d60}
-header {
-  padding:16px;
-  background:#172421;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:12px;
-}
-.logo {font-size:24px;color:var(--gold);letter-spacing:2px}
-.logo small {display:block;font:10px Arial;letter-spacing:4px;color:var(--muted)}
-.layout {
-  max-width:1500px;
-  margin:auto;
-  padding:14px;
-  display:grid;
-  grid-template-columns:245px minmax(350px,1fr) 270px;
-  gap:13px;
-}
-.panel {
-  background:linear-gradient(145deg,var(--panel2),var(--panel));
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:13px;
-  margin-bottom:12px;
-}
-h2 {font-size:17px;color:var(--gold);margin:0 0 12px}
-h3 {font-size:14px;color:var(--gold)}
-.muted {font:12px Arial;color:var(--muted)}
-.stats {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:7px;
-}
-.stat {
-  padding:9px;
-  border-radius:7px;
-  background:#15211e;
-  border:1px solid var(--border);
-}
-.stat b {display:block;font: bold 19px Arial;color:var(--gold)}
-.stat span {font:11px Arial;color:var(--muted)}
-.line {
-  display:flex;
-  justify-content:space-between;
-  margin:8px 0;
-  font:13px Arial;
-}
-hr {border:0;border-top:1px solid var(--border);margin:13px 0}
-.actions {display:flex;flex-wrap:wrap;gap:6px}
-.actions button {font-size:12px}
-#map {
-  display:grid;
-  grid-template-columns:repeat(10,minmax(0,1fr));
-  gap:4px;
-  padding:8px;
-  background:#111c19;
-  border:1px solid var(--border);
-  border-radius:9px;
-}
-.tile {
-  aspect-ratio:1;
-  min-width:0;
-  border:2px solid #65705e;
-  border-radius:5px;
-  position:relative;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:21px;
-  cursor:pointer;
-  text-shadow:0 2px 4px black;
-  overflow:hidden;
-}
-.tile.selected {outline:3px solid #f4d17c}
-.tile.valid {outline:2px solid #7bd77a}
-.tile.invalid {opacity:.4}
-.forest {background:linear-gradient(145deg,#527a4e,#24432f)}
-.plains {background:linear-gradient(145deg,#a7a06a,#656d43)}
-.mountain {background:linear-gradient(145deg,#a0a29a,#525e59)}
-.hills {background:linear-gradient(145deg,#8c8559,#535a3e)}
-.water {background:linear-gradient(145deg,#477f94,#244a63)}
-.desert {background:linear-gradient(145deg,#c0a16a,#82643e)}
-.owner {
-  position:absolute;
-  bottom:2px;
-  left:2px;
-  right:2px;
-  text-align:center;
-  font:8px Arial;
-  color:white;
-  background:#101a19cc;
-  border-radius:3px;
-}
-.tilebuilding {
-  position:absolute;
-  top:1px;
-  right:2px;
-  font-size:12px;
-}
-.army {
-  position:absolute;
-  top:1px;
-  left:2px;
-  font:9px Arial;
-  background:#111a19dd;
-  padding:2px;
-}
-#selectedInfo {
-  margin-top:10px;
-  background:#15211e;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:11px;
-  min-height:100px;
-}
-#feed {
-  max-height:260px;
-  overflow:auto;
-  font:12px Arial;
-}
-#feed div {
-  padding:7px 0;
-  border-bottom:1px solid #405148;
-}
-.alert {color:#f0a99a}
-.good {color:#a9d39a}
-#toast {
-  position:fixed;
-  bottom:15px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#e4d3a5;
-  color:#17211d;
-  padding:11px 18px;
-  border-radius:8px;
-  display:none;
-  z-index:10;
-  font:13px Arial;
-}
-.modal {
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#000b;
-  z-index:20;
-  align-items:center;
-  justify-content:center;
-  padding:15px;
-}
-.modalbox {
-  background:#253731;
-  border:1px solid var(--gold);
-  border-radius:12px;
-  padding:20px;
-  width:min(550px,100%);
-  max-height:85vh;
-  overflow:auto;
-}
-@media(max-width:1050px) {
- .layout {grid-template-columns:220px 1fr}
- .right {grid-column:1/-1}
-}
-@media(max-width:650px) {
- .layout {display:flex;flex-direction:column}
- #map {gap:2px;padding:4px}
- .tile {font-size:15px}
-}
+:root{--gold:#c59a31;--dark:#211d17;--parchment:#e8ddbd;--ink:#3b3021;--green:#536b43;--red:#9b4037}
+*{box-sizing:border-box}
+body{margin:0;background:#171b19;color:#f5e9c9;font-family:Georgia,serif}
+button,select,input{font:inherit}
+button{cursor:pointer}
+#app{min-height:100vh}
+.hidden{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#211d17;border-bottom:2px solid var(--gold)}
+.brand{font-size:1.5rem;font-weight:bold;color:#e9c879;letter-spacing:1px}
+header small{color:#c9b98f}
+button{border:1px solid #b58b35;border-radius:7px;background:linear-gradient(#75582c,#49371e);color:#fff0c7;padding:9px 13px;font-weight:bold}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:linear-gradient(#b98b32,#79551d);color:#fff5d7}
+.danger{background:linear-gradient(#a44c3f,#672b25)}
+.panel{background:#e8ddbd;color:#3b3021;border:2px solid #a17a30;border-radius:10px;padding:14px;box-shadow:0 5px 15px #0005}
+.lobby{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:22px}
+.lobby-card{width:min(510px,100%);padding:30px;background:#f8f1df;border:2px solid #c59a31;border-radius:16px;box-shadow:0 24px 80px #000b;color:#382d20}
+.lobby-card h1{text-align:center;color:#77531f;font-size:2rem;margin:0 0 8px}
+.lobby-card p{text-align:center;color:#746448}
+.field{display:flex;flex-direction:column;gap:5px;margin:12px 0}
+.field label{font-weight:bold;font-size:.9rem}
+.field input,.field select{padding:10px;border:1px solid #9e8a62;border-radius:6px;background:#fffaf0;color:#332a1c}
+.lobby-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+#game{display:none}
+#game.active{display:block}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#28231b;border-bottom:1px solid #9b772b}
+.resources{display:flex;flex-wrap:wrap;gap:7px}
+.resource{padding:6px 9px;border-radius:6px;background:#433b2d;color:#f4e3b5;font-size:.86rem}
+.resource b{color:#f1ca68}
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:14px;max-width:1600px;margin:auto}
+.map-panel{min-width:0}
+.map-wrapper{display:flex;flex-direction:column;gap:12px;min-height:0;padding:16px;background:#d8d0b6;border:2px solid #b88a20;border-radius:12px;box-shadow:0 8px 24px #0005}
+.map-title{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#44351f;font-weight:bold}
+.canvas-container{position:relative;width:100%;overflow:hidden;border:2px solid #9c7726;border-radius:8px;background:#45633f;box-shadow:inset 0 0 20px #172719}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:12px;color:#4c412c;font-size:.8rem}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:12px;height:12px;border-radius:50%;border:1px solid #453b2b}
+.legend-mini{font-size:1rem}
+.sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sidebar h3{margin:0 0 8px;color:#6e4c1c}
+.nav-tabs{display:flex;flex-wrap:wrap;gap:5px}
+.nav-btn{padding:8px 10px;background:#e3d6b4;color:#4c3c22;border:1px solid #9b7b43}
+.nav-btn:hover,.nav-btn.active{background:#d9c69b;border-color:#604714;color:#604714;box-shadow:inset 0 0 0 1px #604714}
+.info-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #c9b991;font-size:.9rem}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.action-grid button{font-size:.82rem;padding:8px 5px}
+.log{max-height:180px;overflow:auto;font-size:.82rem;line-height:1.4}
+.log-entry{padding:5px 0;border-bottom:1px solid #c7b58e}
+.card-list{display:grid;gap:7px}
+.item-card{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;background:#f5edda;border:1px solid #c7b58e;border-radius:6px;font-size:.85rem}
+.item-card button{padding:6px 8px;font-size:.76rem}
+.small{font-size:.78rem;color:#78694e}
+.badge-line{font-size:.78rem;color:#6e5522;margin-top:5px}.kingdom-description{box-shadow:inset 0 1px 0 #fff9e9}.muted{color:#75684f;font-size:.82rem}
+.modal-backdrop{position:fixed;inset:0;display:grid;place-items:center;background:#000a;z-index:20;padding:16px}
+.modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:#eee3c5;color:#382e20;border:2px solid #bd933b;border-radius:12px;padding:20px}
+.modal h2{margin-top:0;color:#77521f}
+.modal-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:15px}
+@media(max-width:900px){.game-layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.sidebar .wide{grid-column:1/-1}}
+@media(max-width:600px){header{padding:10px}.brand{font-size:1.15rem}.game-layout{padding:7px;gap:8px}.map-wrapper{padding:7px}.sidebar{display:flex}.topbar{padding:8px}.resource{font-size:.75rem;padding:5px 6px}.lobby-card{padding:20px}}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">
-  KINGDOMS AT WAR
-  <small>REALMS OF ASH & IRON · V2</small>
- </div>
- <div class="actions">
-  <button onclick="showHelp()">How to Play</button>
-  <button onclick="showDiplomacy()">Diplomacy</button>
-  <button onclick="nextTurn()">End Year →</button>
- </div>
+ <div><div class="brand">⚔ KINGDOMS AT WAR</div><small>Build your realm. Command your armies. Shape the kingdom.</small></div>
+ <button id="menu-save" onclick="save()">Save Game</button>
 </header>
 
-<div class="layout">
-
-<aside>
- <section class="panel">
-  <h2>Your Kingdom</h2>
-  <div id="kingdomName" class="muted">House of Alderfall</div>
-  <div class="stats">
-   <div class="stat"><b id="gold">120</b><span>🪙 Gold</span></div>
-   <div class="stat"><b id="food">90</b><span>🌾 Food</span></div>
-   <div class="stat"><b id="wood">55</b><span>🪵 Wood</span></div>
-   <div class="stat"><b id="stone">35</b><span>🪨 Stone</span></div>
-   <div class="stat"><b id="soldiers">35</b><span>⚔️ Soldiers</span></div>
-   <div class="stat"><b id="prestige">0</b><span>🏆 Prestige</span></div>
+<div id="lobby" class="lobby">
+ <div class="lobby-card">
+  <h1>Kingdoms at War</h1>
+  <p>A medieval strategy game of kingdoms, resources, armies, diplomacy, and conquest.</p>
+  <div class="field"><label for="player-name">Your ruler's name</label><input id="player-name" value="Player"></div>
+  <div class="field"><label for="kingdom-select">Choose your kingdom</label>
+   <select id="kingdom-select">
+    <option>Valoria</option><option>Ironhold</option><option>Eldoria</option><option>Oakdale</option><option>Havenport</option><option>Stormgarde</option>
+   </select>
   </div>
-  <hr>
-  <h3>Kingdom Overview</h3>
-  <div class="line"><span>Territories</span><b id="territories">4</b></div>
-  <div class="line"><span>Buildings</span><b id="buildings">1</b></div>
-  <div class="line"><span>Active wars</span><b id="wars">0</b></div>
-  <div class="line"><span>Year</span><b id="year">1</b></div>
- </section>
-
- <section class="panel">
-  <h2>Construction</h2>
-  <div class="muted">Choose a building. Green plots show where it can be built.</div>
-  <div class="actions" style="margin-top:10px">
-   <button onclick="chooseBuild('Lumber Mill')">🪵 Lumber Mill</button>
-   <button onclick="chooseBuild('Farm')">🌾 Farm</button>
-   <button onclick="chooseBuild('Quarry')">⛏ Quarry</button>
-   <button onclick="chooseBuild('Market')">🏪 Market</button>
-   <button onclick="chooseBuild('Barracks')">🏰 Barracks</button>
-   <button onclick="chooseBuild('Fort')">🛡 Fort</button>
+  <div class="field"><label for="map-size">Map size</label>
+   <select id="map-size"><option value="40">Small — 40 territories</option><option value="60" selected>Medium — 60 territories</option><option value="80">Large — 80 territories</option></select>
   </div>
-  <p id="buildHint" class="muted">Select a building to see its requirements.</p>
-  <hr>
-  <button onclick="recruit()" style="width:100%">Recruit 10 Soldiers</button>
- </section>
-</aside>
-
-<main>
- <section class="panel">
-  <h2>The Known Realms</h2>
-  <div class="muted">Select any territory to inspect it. Kingdom borders, buildings and armies are shown on the map.</div>
-  <div id="map" style="margin-top:12px"></div>
-  <div id="selectedInfo">
-   Select a territory to see its details.
+  <div class="field"><label for="opponent-count">Number of rival kingdoms</label>
+   <select id="opponent-count"><option value="2">2 rivals</option><option value="3">3 rivals</option><option value="4" selected>4 rivals</option><option value="5">5 rivals</option></select>
   </div>
- </section>
-
- <section class="panel">
-  <h2>Victory Progress</h2>
-  <div class="line"><span>Prestige</span><b id="victory">0 / 100</b></div>
-  <div style="background:#111a19;height:10px;border-radius:10px;overflow:hidden">
-   <div id="progress" style="background:#d7b46a;height:100%;width:0%"></div>
+  <div class="field"><label for="difficulty">Difficulty</label>
+   <select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
   </div>
-  <p class="muted">Win by reaching 100 Prestige or capturing every rival capital.</p>
- </section>
-</main>
-
-<aside class="right">
- <section class="panel">
-  <h2>Diplomacy & Warfare</h2>
-  <div id="diplomacyList" class="muted"></div>
-  <hr>
-  <button onclick="showDiplomacy()">Manage Diplomacy</button>
- </section>
-
- <section class="panel">
-  <h2>War Room · Reports</h2>
-  <div class="muted">Declarations, attacks, movements and battles.</div>
-  <div id="feed" style="margin-top:10px"></div>
- </section>
-
- <section class="panel">
-  <h2>Territory Actions</h2>
-  <div id="tileActions" class="actions"></div>
- </section>
-</aside>
-
+  <div class="lobby-actions">
+   <button class="primary" onclick="startGame()">Start New Game</button>
+   <button onclick="load()">Load Saved Game</button>
+  </div>
+  <p class="small">This version saves on this device. Local hotseat/online room-code multiplayer is not connected to a server.</p>
+ </div>
 </div>
 
-<div id="toast"></div>
-<div class="modal" id="modal">
- <div class="modalbox" id="modalContent"></div>
+<div id="game">
+ <div class="topbar">
+  <div class="resources">
+   <span class="resource">🪙 Gold: <b id="gold">0</b></span>
+   <span class="resource">🌾 Food: <b id="food">0</b></span>
+   <span class="resource">🪵 Wood: <b id="wood">0</b></span>
+   <span class="resource">🪨 Stone: <b id="stone">0</b></span>
+   <span class="resource">⚔ Army: <b id="army">0</b></span>
+   <span class="resource">👥 People: <b id="population">0</b></span>
+  </div>
+  <div><span id="year">Year 1</span> <button onclick="endTurn()">End Turn ➜</button></div>
+ </div>
+ <div class="game-layout">
+  <section class="map-panel panel">
+   <div class="map-wrapper">
+    <div class="map-title"><span id="map-heading">The Kingdoms</span><span id="map-subheading">Select a territory to inspect it</span></div>
+    <div class="canvas-container"><canvas id="map" width="1200" height="760"></canvas></div>
+    <div class="legend">
+     <span class="legend-item"><span class="legend-dot" style="background:#b49b48"></span>Your kingdom</span>
+     <span class="legend-item"><span class="legend-dot" style="background:#a95e53"></span>Rival kingdoms</span>
+     <span class="legend-item"><span class="legend-dot" style="background:#829477"></span>Unclaimed</span>
+     <span class="legend-item"><span class="legend-mini">🏰 🌾 ⚒️</span> Building miniatures</span>
+     <span class="legend-item"><span class="legend-mini">⚔️</span> Army miniatures</span>
+    </div>
+   </div>
+  </section>
+  <aside class="sidebar">
+   <div class="panel">
+    <div class="nav-tabs">
+     <button class="nav-btn active" onclick="showTab('overview',this)">Overview</button>
+     <button class="nav-btn" onclick="showTab('construction',this)">Construction</button>
+     <button class="nav-btn" onclick="showTab('diplomacy',this)">Diplomacy</button>
+    </div>
+    <div id="overview-tab">
+     <h3>Territory Details</h3>
+     <div id="territory-info"><p>Select a territory on the map.</p></div>
+     <div class="action-grid">
+      <button onclick="invade()">⚔ Attack</button>
+      <button onclick="recruit()">Recruit Army</button>
+      <button onclick="quickTrade()">Trade</button>
+      <button onclick="save()">Save Game</button>
+     </div>
+    </div>
+    <div id="construction-tab" class="hidden">
+     <h3>Construction</h3><p class="small">Build improvements in territories you control.</p>
+     <div id="building-catalog" class="card-list"></div>
+    </div>
+    <div id="diplomacy-tab" class="hidden">
+     <h3>Diplomacy</h3>
+     <div class="field"><label for="diplomacy-target">Kingdom</label><select id="diplomacy-target"></select></div>
+     <div class="action-grid">
+      <button onclick="diplomacy('alliance')">Propose Alliance</button>
+      <button onclick="diplomacy('trade')">Trade Agreement</button>
+      <button onclick="diplomacy('war')">Declare War</button>
+      <button onclick="diplomacy('peace')">Offer Peace</button>
+     </div>
+     <div id="diplomacy-info" class="small"></div>
+    </div>
+   </div>
+   <div class="panel">
+    <h3>Kingdom Overview</h3>
+    <div id="kingdom-info"></div>
+   </div>
+   <div class="panel wide">
+    <h3>Chronicle</h3>
+    <div id="game-log" class="log"></div>
+   </div>
+  </aside>
+ </div>
 </div>
+
+<div id="modal-root"></div>
 
 <script>
-
-// ============================================
-// KINGDOMS AT WAR — GAME ENGINE
-// ============================================
-
-const MAP_W = 10;
-const MAP_H = 7;
-
-const BUILDINGS = {
-  "Lumber Mill": {
-    cost: { gold: 35, wood: 10 },
-    terrain: ["forest"],
-    icon: "🪵",
-    description: "Produces wood each year."
-  },
-  "Farm": {
-    cost: { gold: 25, wood: 5 },
-    terrain: ["plains"],
-    icon: "🌾",
-    description: "Produces food each year."
-  },
-  "Quarry": {
-    cost: { gold: 40, wood: 5 },
-    terrain: ["mountain", "hills"],
-    icon: "⛏️",
-    description: "Produces stone each year."
-  },
-  "Market": {
-    cost: { gold: 50, wood: 10, stone: 5 },
-    terrain: ["plains", "hills"],
-    icon: "🏪",
-    description: "Produces gold each year."
-  },
-  "Barracks": {
-    cost: { gold: 60, wood: 15, stone: 10 },
-    terrain: ["plains", "hills"],
-    icon: "⚔️",
-    description: "Improves recruitment and military strength."
-  },
-  "Fort": {
-    cost: { gold: 55, wood: 15, stone: 20 },
-    terrain: ["plains", "hills", "mountain"],
-    icon: "🏰",
-    description: "Improves territory defense."
-  }
+const $=id=>document.getElementById(id);
+const ctx=$('map').getContext('2d');
+const MAP_W=1200,MAP_H=760;
+let territories=[],selectedTerritory=null,playerFaction='Valoria',rivalFactions=[],state={},seed=137;
+const factionData={
+ Valoria:{strength:'Balanced kingdom with strong trade and diplomacy.',weakness:'No major specialist advantage.',terrain:'Grassland',color:'#d0a52d'},
+ Ironhold:{strength:'Powerful military and strong stone production.',weakness:'Food production is slower.',terrain:'Mountains',color:'#87949d'},
+ Eldoria:{strength:'Excellent food production and fertile lands.',weakness:'Less natural military strength.',terrain:'Farmland',color:'#6d9c62'},
+ Oakdale:{strength:'Strong forests and wood production.',weakness:'Limited stone and mining.',terrain:'Deep Forest',color:'#47774d'},
+ Havenport:{strength:'Strong economy, trade, and naval opportunities.',weakness:'More vulnerable away from the coast.',terrain:'Coast',color:'#528b9b'},
+ Stormgarde:{strength:'Mountain defenses and strong stone production.',weakness:'Harsh terrain slows expansion.',terrain:'High Hills',color:'#8c7770'}
 };
-
-const KINGDOMS = [
-  {
-    id: "player",
-    name: "Alderfall",
-    specialty: "Military",
-    color: "#4d91d8",
-    isPlayer: true,
-    gold: 150, food: 100, wood: 80, stone: 65,
-    soldiers: 35, prestige: 0, capital: 32,
-    alive: true
-  },
-  {
-    id: "red",
-    name: "Redmere",
-    specialty: "Economy",
-    color: "#d65d55",
-    gold: 140, food: 100, wood: 70, stone: 60,
-    soldiers: 32, prestige: 0, capital: 34,
-    alive: true
-  },
-  {
-    id: "frost",
-    name: "Frostholm",
-    specialty: "Resources",
-    color: "#62b8b5",
-    gold: 130, food: 110, wood: 90, stone: 70,
-    soldiers: 30, prestige: 0, capital: 35,
-    alive: true
-  },
-  {
-    id: "sun",
-    name: "Sunreach",
-    specialty: "Agriculture",
-    color: "#d4a84f",
-    isPlayer: false,
-    gold: 135, food: 150, wood: 65, stone: 55,
-    soldiers: 30, prestige: 0, capital: 36,
-    alive: true
-  }
-];
-
-const TERRAIN_LAYOUT = [
-  "forest","forest","plains","hills","mountain","mountain","hills","plains","forest","forest",
-  "forest","plains","plains","hills","mountain","hills","plains","plains","forest","forest",
-  "plains","plains","hills","hills","plains","plains","hills","plains","plains","forest",
-  "plains","hills","plains","plains","plains","hills","plains","plains","hills","plains",
-  "forest","plains","hills","mountain","hills","plains","plains","hills","plains","forest",
-  "forest","plains","plains","hills","mountain","mountain","hills","plains","plains","forest",
-  "forest","forest","plains","hills","mountain","hills","plains","plains","forest","forest"
-];
-
-const TERRAIN_ICONS = {
-  forest: "🌲",
-  plains: "🌿",
-  mountain: "⛰️",
-  hills: "🏞️",
-  water: "🌊",
-  desert: "🏜️"
+const terrainTypes=['Deep Forest','Pinewood','Mountains','Rocky Moor','Farmland','Riverlands','Coast','Marsh','High Hills','Grassland'];
+const regionNames=['Northreach','Greenvale','The Crownlands','Eastmarch','Southmere','The Wilds'];
+const buildingCosts={
+ Castle:{gold:250,wood:120,stone:180},Farm:{gold:90,wood:35,stone:0},Granary:{gold:100,wood:60,stone:20},Houses:{gold:110,wood:75,stone:20},
+ 'Lumber Mill':{gold:100,wood:50,stone:15},Mine:{gold:120,wood:30,stone:70},Quarry:{gold:120,wood:25,stone:60},
+ Marketplace:{gold:160,wood:100,stone:40},Port:{gold:200,wood:130,stone:75},Shipyard:{gold:220,wood:150,stone:65},
+ Walls:{gold:160,wood:30,stone:140},Blacksmith:{gold:180,wood:70,stone:90},Barracks:{gold:160,wood:100,stone:50},University:{gold:240,wood:130,stone:110}
 };
-
-const tiles = TERRAIN_LAYOUT.map((terrain, i) => ({
-  id: i,
-  terrain,
-  owner: null,
-  building: null,
-  army: 0,
-  capital: false,
-  resource: terrain === "forest" ? "Wood" :
-            terrain === "mountain" ? "Stone" :
-            terrain === "plains" ? "Food" : "Gold"
-}));
-
-// Starting territory regions
-const STARTING_OWNERSHIP = {
-  player: [21, 22, 30, 31, 32, 40, 41],
-  red: [17, 18, 19, 27, 28, 29, 37],
-  frost: [2, 3, 4, 5, 12, 13, 14],
-  sun: [56, 57, 58, 66, 67, 68, 69]
+const buildingDescriptions={
+ Castle:'A fortified seat of power that strengthens territorial defense.',
+ Farm:'Produces food every year.',
+ Granary:'Stores food and improves food security.',
+ Houses:'Increases population growth.',
+ 'Lumber Mill':'Produces extra wood every year.',
+ Mine:'Produces stone and mineral wealth.',
+ Quarry:'Produces stone every year.',
+ Marketplace:'Improves gold income and trade.',
+ Port:'Improves coastal trade and income.',
+ Shipyard:'Supports coastal trade and naval power.',
+ Walls:'Makes the territory harder to conquer.',
+ Blacksmith:'Improves the strength of your armies.',
+ Barracks:'Supports recruitment and military growth.',
+ University:'Improves long-term kingdom development.'
 };
-
-Object.entries(STARTING_OWNERSHIP).forEach(([owner, ids]) => {
-  ids.forEach(id => tiles[id].owner = owner);
-});
-
-KINGDOMS.forEach(k => {
-  tiles[k.capital].owner = k.id;
-  tiles[k.capital].capital = true;
-  tiles[k.capital].building = "Fort";
-  tiles[k.capital].army = 12;
-});
-
-tiles[21].building = "Farm";
-tiles[22].building = "Lumber Mill";
-tiles[30].building = "Barracks";
-tiles[17].building = "Market";
-tiles[18].building = "Farm";
-tiles[12].building = "Lumber Mill";
-tiles[13].building = "Quarry";
-tiles[56].building = "Farm";
-tiles[57].building = "Farm";
-
-let game = {
-  year: 1,
-  selectedTile: 32,
-  buildMode: null,
-  wars: [],
-  alliances: [],
-  feed: [],
-  gameOver: false,
-  winner: null,
-  lastBattle: null
+function seeded(n){let x=Math.sin(n*127.1+seed*311.7)*43758.5453;return x-Math.floor(x)}
+function log(message){const el=$('game-log');if(!el)return;const d=document.createElement('div');d.className='log-entry';d.textContent='• '+message;el.prepend(d)}
+function showTab(name,btn){['overview','construction','diplomacy'].forEach(t=>$(t+'-tab').classList.toggle('hidden',t!==name));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function startGame(){
+ playerFaction=$('kingdom-select').value;
+ const count=Number($('opponent-count').value);
+ const all=Object.keys(factionData);
+ rivalFactions=all.filter(f=>f!==playerFaction).slice(0,count);
+ state={playerName:$('player-name').value||'Player',year:1,army:550,population:3200,gold:1450,food:920,wood:600,stone:400,farms:2,mills:1,alliances:[],tradeAgreements:[],wars:[],difficulty:$('difficulty').value,logs:[],territoryCount:Number($('map-size').value)};
+ $('lobby').classList.add('hidden');$('game').classList.add('active');
+ generateMap();log('Your kingdom of '+playerFaction+' has begun its reign.');updateUI();
+}
+function buildTerritoryShapes(){
+ const cols=10,rows=Math.ceil(territories.length/cols);
+ const cw=MAP_W/cols,ch=MAP_H/rows;
+ territories.forEach((t,i)=>{
+  const col=i%cols,row=Math.floor(i/cols);
+  const cx=col*cw+cw/2,cy=row*ch+ch/2;
+  t.x=cx+(seeded(i+10)-.5)*24;t.y=cy+(seeded(i+30)-.5)*20;
+  const pts=[];
+  for(let a=0;a<7;a++){const ang=(Math.PI*2*a/7)-Math.PI/2;const r=.38+seeded(i*10+a+100)*.13;pts.push([cx+Math.cos(ang)*cw*r,cy+Math.sin(ang)*ch*r])}
+  t.poly=pts;
+ });
+}
+function gridNeighbours(i,cols,rows){
+ const r=Math.floor(i/cols),c=i%cols,out=[];
+ [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([rr,cc])=>{const n=rr*cols+cc;if(rr>=0&&rr<rows&&cc>=0&&cc<cols&&n<territories.length)out.push(n)});
+ return out;
+}
+function generateMap(){
+ territories=[];
+ const total=state.territoryCount||60,cols=10,rows=Math.ceil(total/cols);
+ const kingdomStarts=[22,27,52,57,42,17];
+ const starts=[playerFaction,...rivalFactions];
+ for(let i=0;i<total;i++){
+  const col=i%cols,row=Math.floor(i/cols);
+  const startIndex=kingdomStarts.indexOf(i);
+  const startFaction=startIndex>=0?starts[startIndex]:null;
+  const owner=startFaction?(startFaction===playerFaction?'player':'ai'+startFaction):'neutral';
+  const isPlayer=owner==='player',isAI=owner.startsWith('ai');
+  const type=startFaction?'Capital':(seeded(i+4)>.82?'Town':seeded(i+5)>.62?'Village':'Province');
+  const terrain=startFaction?factionData[startFaction].terrain:terrainTypes[Math.floor(seeded(i+7)*terrainTypes.length)];
+  const res={gold:35+Math.floor(seeded(i+8)*55),food:25+Math.floor(seeded(i+9)*65),wood:20+Math.floor(seeded(i+10)*60),stone:15+Math.floor(seeded(i+11)*55)};
+  if(startFaction==='Havenport')res.gold+=100;
+  if(startFaction==='Eldoria')res.food+=110;
+  if(startFaction==='Oakdale')res.wood+=110;
+  if(startFaction==='Ironhold'||startFaction==='Stormgarde')res.stone+=110;
+  const capitalBuildings={Valoria:['Castle','Farm','Marketplace'],Ironhold:['Castle','Mine','Blacksmith','Walls','Barracks'],Eldoria:['Castle','Farm','Farm','Granary','Houses'],Oakdale:['Castle','Lumber Mill','Lumber Mill'],Havenport:['Castle','Port','Shipyard','Marketplace'],Stormgarde:['Castle','Mine','Quarry','Walls']};
+  const buildings=startFaction?[...capitalBuildings[startFaction]]:[];
+  const title=startFaction?startFaction: regionNames[(i*7+Math.floor(seeded(seed+16)*regionNames.length))%regionNames.length];
+  territories.push({id:i,name:startFaction?startFaction+' Capital':title,type,terrain,owner,faction:startFaction,x:0,y:0,garrison:isPlayer?state.army:isAI?300+Math.floor(seeded(seed+17)*170):45+Math.floor(seeded(seed+18)*95),banner:startFaction?(isPlayer?'YOUR CAPITAL':startFaction.toUpperCase()):'UNCLAIMED',resources:res,buildings,importance:1+Math.floor(seeded(seed+19)*5),sizeLabel:'Medium',sizeFactor:1,neighbors:gridNeighbours(i,cols,rows),region:regionNames[Math.min(5,Math.floor(col/Math.max(1,cols/6)))],claimed:false});
+ }
+ buildTerritoryShapes();
+ selectedTerritory=territories.find(t=>t.owner==='player')||territories[0];
+ state.farms=2;state.mills=1;state.army=550;state.population=3200;state.gold=1450;state.food=920;state.wood=600;state.stone=400;
+ renderCatalogs();
+ $('diplomacy-target').innerHTML=rivalFactions.map(n=>`<option>${n}</option>`).join('');
+ drawMap();updateUI();saveSilent();
 };
-
-const player = () => KINGDOMS.find(k => k.isPlayer);
-const kingdomById = id => KINGDOMS.find(k => k.id === id);
-const ownedTiles = id => tiles.filter(t => t.owner === id);
-const activeKingdoms = () => KINGDOMS.filter(k => k.alive);
-const isAtWar = (a, b) => game.wars.some(w =>
-  (w.a === a && w.b === b) || (w.a === b && w.b === a)
-);
-
-function addLog(message, type = "normal") {
-  game.feed.unshift({
-    message,
-    type,
-    year: game.year
-  });
-  game.feed = game.feed.slice(0, 35);
-  renderFeed();
+function polyPath(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
+function territoryPolygon(t){return t.poly&&t.poly.length>=3?t.poly:[[t.x-25,t.y-20],[t.x+25,t.y-20],[t.x+25,t.y+20],[t.x-25,t.y+20]]}
+function drawSettlement(t){const x=t.x,y=t.y;ctx.save();ctx.translate(x,y);ctx.shadowColor='#1b2118';ctx.shadowBlur=5;ctx.fillStyle='#c7b48a';ctx.strokeStyle='#57452a';ctx.lineWidth=1.5;
+ if(/Capital|Castle|Fort|Keep|Town/.test(t.type)){ctx.fillRect(-12,-9,24,17);ctx.fillRect(-15,-14,7,10);ctx.fillRect(8,-14,7,10);ctx.fillStyle='#8e3028';ctx.beginPath();ctx.moveTo(-17,-14);ctx.lineTo(-11,-22);ctx.lineTo(-5,-14);ctx.fill();ctx.beginPath();ctx.moveTo(5,-14);ctx.lineTo(11,-22);ctx.lineTo(17,-14);ctx.fill();ctx.fillStyle='#dfd2ad';ctx.fillRect(-3,-5,6,13)}
+ else if(/Farm|Field/.test(t.type)||t.terrain==='Farmland'){ctx.strokeStyle='#d7bd70';for(let n=-10;n<=10;n+=5){ctx.beginPath();ctx.moveTo(n,-8);ctx.lineTo(n+4,9);ctx.stroke()}ctx.fillStyle='#79552a';ctx.fillRect(-4,-5,9,10)}
+ else if(/Mine|Quarry/.test(t.type)||t.terrain==='Mountains'){ctx.fillStyle='#858a86';ctx.beginPath();ctx.moveTo(-12,8);ctx.lineTo(-5,-10);ctx.lineTo(1,1);ctx.lineTo(8,-12);ctx.lineTo(14,8);ctx.fill();ctx.stroke()}
+ else if(/Harbor|Fishing/.test(t.type)||t.terrain==='Coast'){ctx.fillStyle='#5c8f9c';ctx.fillRect(-16,7,32,4);ctx.strokeStyle='#493c2c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-13);ctx.lineTo(-7,7);ctx.lineTo(11,7);ctx.lineTo(-7,-13);ctx.stroke();ctx.fillStyle='#eee4c9';ctx.fillRect(-5,-10,8,12);ctx.fillStyle='#8e3028';ctx.beginPath();ctx.moveTo(-4,-10);ctx.lineTo(0,-17);ctx.lineTo(4,-10);ctx.fill()}
+ else if(/Forest|Wood/.test(t.type)||t.terrain==='Deep Forest'||t.terrain==='Pinewood'){drawTree(-5,5,.55);drawTree(6,7,.48)}
+ else{ctx.fillRect(-7,-5,14,11);ctx.fillStyle='#a24c35';ctx.beginPath();ctx.moveTo(-9,-5);ctx.lineTo(0,-13);ctx.lineTo(9,-5);ctx.fill()}
+ ctx.restore()}
+function drawBoardSoldier(x,y,color,scale=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ // Raised miniature plinth with a warm stone rim and a soft cast shadow.
+ ctx.fillStyle='rgba(18,22,15,.42)';ctx.beginPath();ctx.ellipse(2,10,10,4.2,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#8c7650';ctx.beginPath();ctx.ellipse(0,8,9.2,4.2,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d9c79c';ctx.beginPath();ctx.ellipse(0,6.8,8.7,3.8,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#59472e';ctx.lineWidth=1.1;ctx.stroke();
+ // Boots and legs give the tiny figure a clear upright silhouette.
+ ctx.strokeStyle='#352b21';ctx.lineWidth=2.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-2,1);ctx.lineTo(-3,6);ctx.moveTo(3,1);ctx.lineTo(4,6);ctx.stroke();
+ // Shield and layered tunic with a bright upper-left highlight.
+ ctx.fillStyle='#493b2b';ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(-10,-3);ctx.lineTo(-9,3);ctx.lineTo(-5,6);ctx.lineTo(-3,1);ctx.closePath();ctx.fill();
+ ctx.fillStyle=color;ctx.strokeStyle='#30271d';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(-4,3);ctx.lineTo(-4,-5);ctx.lineTo(-1,-9);ctx.lineTo(3,-8);ctx.lineTo(5,-4);ctx.lineTo(5,3);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(255,235,177,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-2,-6);ctx.lineTo(-1,1);ctx.stroke();
+ // Helmet, face shadow, plume and spear.
+ ctx.fillStyle='#c89c65';ctx.beginPath();ctx.arc(1,-10,3.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#3c3022';ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle='#d9d0b4';ctx.beginPath();ctx.arc(1,-11,3.5,Math.PI,Math.PI*2);ctx.lineTo(4.5,-9);ctx.lineTo(-2.5,-9);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#9d3d32';ctx.beginPath();ctx.moveTo(1,-14);ctx.quadraticCurveTo(5,-18,6,-14);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#453522';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(7,3);ctx.lineTo(10,-19);ctx.stroke();
+ ctx.strokeStyle='#e6d8ad';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(7,-13);ctx.lineTo(10,-19);ctx.stroke();
+ ctx.restore();
 }
-
-function toast(message) {
-  const el = document.getElementById("toast");
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add("show");
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+function drawBoardBuilding(x,y,kind){
+ ctx.save();ctx.translate(x,y);
+ // Every structure sits on a beveled, raised terrain plinth.
+ ctx.fillStyle='rgba(22,20,15,.36)';ctx.beginPath();ctx.ellipse(1,8,11,4,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#796647';ctx.beginPath();ctx.moveTo(-10,1);ctx.lineTo(-6,-2);ctx.lineTo(10,-2);ctx.lineTo(11,3);ctx.lineTo(6,7);ctx.lineTo(-10,6);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#d4c092';ctx.beginPath();ctx.moveTo(-10,-1);ctx.lineTo(-6,-4);ctx.lineTo(10,-4);ctx.lineTo(10,1);ctx.lineTo(6,5);ctx.lineTo(-10,4);ctx.closePath();ctx.fill();ctx.strokeStyle='#51432c';ctx.lineWidth=.9;ctx.stroke();
+ const wall='#d7c49a',edge='#59472e',roof='#873b30';
+ function roofShape(){ctx.fillStyle=roof;ctx.strokeStyle='#452b23';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-8,-7);ctx.lineTo(0,-13);ctx.lineTo(8,-7);ctx.lineTo(5,-5);ctx.lineTo(-5,-5);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,219,164,.55)';ctx.beginPath();ctx.moveTo(-6,-8);ctx.lineTo(0,-12);ctx.stroke()}
+ if(/Castle|Walls|Barracks|Blacksmith|University/.test(kind)){
+   ctx.fillStyle=wall;ctx.strokeStyle=edge;ctx.lineWidth=1;
+   ctx.fillRect(-7,-8,14,10);ctx.strokeRect(-7,-8,14,10);
+   ctx.fillStyle='#b5a17c';ctx.fillRect(-9,-10,5,5);ctx.strokeRect(-9,-10,5,5);ctx.fillRect(4,-10,5,5);ctx.strokeRect(4,-10,5,5);
+   roofShape();ctx.fillStyle='#49372b';ctx.fillRect(-1,-3,3,5);
+   if(kind==='Castle'||kind==='Walls'){ctx.fillStyle='#d8c69c';ctx.fillRect(-11,-13,4,4);ctx.fillRect(7,-13,4,4)}
+ }else if(/Farm|Granary|Houses|Lumber Mill|Shipyard/.test(kind)){
+   ctx.fillStyle=kind==='Farm'?'#c8b078':wall;ctx.strokeStyle=edge;ctx.lineWidth=1;ctx.fillRect(-7,-7,14,9);ctx.strokeRect(-7,-7,14,9);roofShape();
+   if(kind==='Farm'){ctx.strokeStyle='#b18b42';ctx.lineWidth=1;for(let i=-5;i<=5;i+=3){ctx.beginPath();ctx.moveTo(i,1);ctx.lineTo(i+2,4);ctx.stroke()}}
+   if(kind==='Lumber Mill'||kind==='Shipyard'){ctx.fillStyle='#6c4b2d';ctx.fillRect(-4,-3,8,2);ctx.fillRect(-4,0,8,2)}
+ }else if(/Mine|Quarry/.test(kind)){
+   ctx.fillStyle='#777d79';ctx.strokeStyle='#414744';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-9,3);ctx.lineTo(-5,-7);ctx.lineTo(-1,-2);ctx.lineTo(4,-11);ctx.lineTo(10,3);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.strokeStyle='#c4c8bb';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-5,-5);ctx.lineTo(-2,-1);ctx.moveTo(4,-8);ctx.lineTo(7,-2);ctx.stroke();
+ }else if(/Port|Harbor/.test(kind)){
+   ctx.fillStyle='#4f8490';ctx.fillRect(-9,1,18,3);ctx.strokeStyle='#d5c7a1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-10);ctx.lineTo(-5,1);ctx.lineTo(7,1);ctx.stroke();ctx.fillStyle='#eee2c3';ctx.beginPath();ctx.moveTo(-4,-9);ctx.lineTo(4,-3);ctx.lineTo(-4,-3);ctx.closePath();ctx.fill();
+ }else{
+   ctx.fillStyle=wall;ctx.strokeStyle=edge;ctx.fillRect(-6,-7,12,9);ctx.strokeRect(-6,-7,12,9);roofShape();
+ }
+ ctx.restore();
 }
-
-function spendResources(kingdom, cost) {
-  for (const [resource, amount] of Object.entries(cost)) {
-    if ((kingdom[resource] || 0) < amount) return false;
+function drawTerritoryMiniatures(t){
+ const player=t.owner==='player',rival=t.owner.startsWith('ai');
+ const soldierColor=player?'#d0a52d':rival?'#a8433d':'#6e8060';
+ const count=Math.max(0,Math.min(3,Math.ceil((t.garrison||0)/180)));
+ const start=t.x-(count-1)*8;
+ for(let i=0;i<count;i++)drawBoardSoldier(start+i*16,t.y+12,soldierColor,.78);
+ // Garrison number is always visible, even when only one miniature is shown.
+ ctx.save();ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='rgba(28,25,18,.86)';ctx.beginPath();ctx.roundRect(t.x+17,t.y+1,29,14,5);ctx.fill();
+ ctx.fillStyle='#fff5d8';ctx.fillText(String(t.garrison||0),t.x+31.5,t.y+8);ctx.restore();
+ const buildings=t.buildings||[];
+ buildings.slice(0,4).forEach((b,i)=>drawBoardBuilding(t.x-22+i*15,t.y-13,b));
+ if(buildings.length>4){ctx.save();ctx.font='bold 8px Arial';ctx.fillStyle='#fff5d8';ctx.strokeStyle='#30271c';ctx.lineWidth=2;ctx.textAlign='left';ctx.strokeText('+'+(buildings.length-4),t.x+40,t.y-9);ctx.fillText('+'+(buildings.length-4),t.x+40,t.y-9);ctx.restore()}
+}
+function drawAttackRoute(){
+ const target=selectedTerritory;if(!target||target.owner==='player')return;
+ const source=(target.neighbors||[]).map(i=>territories[i]).find(t=>t&&t.owner==='player');if(!source)return;
+ ctx.save();ctx.beginPath();ctx.moveTo(source.x,source.y);ctx.quadraticCurveTo((source.x+target.x)/2,(source.y+target.y)/2-25,target.x,target.y);
+ ctx.setLineDash([12,8]);ctx.strokeStyle='#fff1a6';ctx.lineWidth=7;ctx.stroke();ctx.setLineDash([]);
+ const a=Math.atan2(target.y-source.y,target.x-source.x);ctx.translate(target.x,target.y);ctx.rotate(a);ctx.fillStyle='#9d2924';ctx.strokeStyle='#fff0c2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-20,-10);ctx.lineTo(-16,0);ctx.lineTo(-20,10);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ ctx.save();ctx.font='bold 15px Arial';ctx.textAlign='center';ctx.strokeStyle='#30261a';ctx.lineWidth=4;ctx.fillStyle='#fff0bc';ctx.strokeText('⚔ ATTACK TARGET',target.x,target.y-45);ctx.fillText('⚔ ATTACK TARGET',target.x,target.y-45);ctx.restore();
+}
+window.drawMap=function(){
+ const W=MAP_W,H=MAP_H;ctx.clearRect(0,0,W,H);
+ const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#536f43');bg.addColorStop(.48,'#81915b');bg.addColorStop(1,'#354f39');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ // Painted relief and terrain regions, with a parchment cartographic frame.
+ for(let i=0;i<3600;i++){const x=seeded(i+10)*W,y=seeded(i+9000)*H;ctx.fillStyle=i%3?'rgba(23,48,28,.13)':'rgba(230,218,165,.12)';ctx.fillRect(x,y,1.5,1.5)}
+ [[100,140,190,105],[410,110,220,110],[820,180,220,130],[250,610,210,95],[850,610,240,95]].forEach(([x,y,rx,ry])=>{ctx.fillStyle='rgba(32,63,37,.22)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,-.2,0,Math.PI*2);ctx.fill();for(let n=0;n<3;n++){ctx.strokeStyle='rgba(221,213,163,.22)';ctx.beginPath();ctx.ellipse(x,y-n*8,rx-n*24,ry-n*13,-.2,0,Math.PI*2);ctx.stroke()}});
+ // Northern sea and the broad southeastern Sapphire Bay beside Havenport.
+ ctx.fillStyle='#315f70';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,42);ctx.quadraticCurveTo(890,85,710,32);ctx.quadraticCurveTo(420,78,250,26);ctx.lineTo(0,50);ctx.closePath();ctx.fill();ctx.strokeStyle='#a9d1c8';ctx.lineWidth=3;ctx.stroke();
+ const sea=ctx.createLinearGradient(820,500,1200,760);sea.addColorStop(0,'#3b7888');sea.addColorStop(.55,'#24576b');sea.addColorStop(1,'#173f56');ctx.fillStyle=sea;ctx.beginPath();ctx.moveTo(1040,760);ctx.quadraticCurveTo(1090,690,1035,635);ctx.quadraticCurveTo(1000,580,1080,535);ctx.quadraticCurveTo(1140,495,1200,520);ctx.lineTo(1200,760);ctx.closePath();ctx.fill();ctx.strokeStyle='#b8d8c9';ctx.lineWidth=4;ctx.stroke();
+ for(let w=0;w<7;w++){ctx.beginPath();ctx.moveTo(1090+w*13,620+w*14);ctx.quadraticCurveTo(1130+w*8,608+w*14,1170,622+w*14);ctx.strokeStyle='rgba(191,226,220,.32)';ctx.lineWidth=2;ctx.stroke();}
+ // Rivers, woodlands and mountain ridges are painted below province details.
+ ctx.save();ctx.strokeStyle='rgba(91,160,168,.8)';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(140,90);ctx.bezierCurveTo(250,180,190,300,380,380);ctx.bezierCurveTo(510,440,470,560,650,650);ctx.stroke();ctx.strokeStyle='rgba(190,222,204,.7)';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ function drawTree(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#59442a';ctx.fillRect(-2,1,4,8);ctx.fillStyle='#284b32';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(-10,4);ctx.lineTo(10,4);ctx.closePath();ctx.fill();ctx.fillStyle='#416b3f';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(-8,7);ctx.lineTo(8,7);ctx.closePath();ctx.fill();ctx.restore()}
+ for(let i=0;i<90;i++){const x=seeded(i+400)*W,y=seeded(i+700)*H;drawTree(x,y,.5+seeded(i+900)*.6)}
+ for(let i=0;i<35;i++){const x=seeded(i+1400)*W,y=seeded(i+1800)*H;ctx.fillStyle='#737d78';ctx.beginPath();ctx.moveTo(x-12,y+9);ctx.lineTo(x-3,y-12);ctx.lineTo(x+3,y-3);ctx.lineTo(x+12,y+9);ctx.closePath();ctx.fill();ctx.strokeStyle='#d1d0b8';ctx.lineWidth=1;ctx.stroke()}
+ // Subtle trade roads connect settlements across the map.
+ ctx.save();ctx.strokeStyle='rgba(214,190,135,.55)';ctx.lineWidth=3;ctx.setLineDash([7,8]);for(let i=0;i<territories.length;i+=3){const a=territories[i],b=territories[a.neighbors[0]];if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}ctx.restore();
+ // Provinces are flat, readable land shapes with clear faction borders.
+ territories.forEach(t=>{const pts=territoryPolygon(t),selected=selectedTerritory?.id===t.id;let fill=t.terrain==='Deep Forest'||t.terrain==='Pinewood'?'#456b43':t.terrain==='Mountains'?'#77796f':t.terrain==='Coast'?'#b4b17c':t.terrain==='Riverlands'?'#8b9c69':t.terrain==='Farmland'?'#b4a66b':t.terrain==='Marsh'?'#758c70':t.terrain==='High Hills'?'#87945c':'#84945c';if(t.owner==='player')fill='#b49b48';else if(t.owner.startsWith('ai'))fill='#a95e53';else fill='#829477';ctx.save();polyPath(pts);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=t.owner==='player'?'#ffe05a':t.owner.startsWith('ai')?'#e85a4e':'rgba(235,220,173,.85)';ctx.lineWidth=selected?5:2.2;ctx.shadowColor=selected?'#fff0a0':'transparent';ctx.shadowBlur=selected?16:0;ctx.stroke();ctx.restore();
+  // Terrain texture stays understated so territory names remain legible.
+  ctx.save();ctx.globalAlpha=.15;ctx.strokeStyle='#283a25';ctx.lineWidth=1;for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(t.x-20+j*5,t.y+16);ctx.lineTo(t.x-8+j*5,t.y-12);ctx.stroke()}ctx.restore();
+  drawSettlement(t);
+  // Board-game settlements, miniature troops, building tokens and clear ownership labels.
+  drawTerritoryMiniatures(t);
+  ctx.save();ctx.font='bold 10px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#263021';ctx.strokeText(t.name,t.x,t.y+30);ctx.fillStyle='#fff1c9';ctx.fillText(t.name,t.x,t.y+30);
+  ctx.font='bold 8px Arial';ctx.fillStyle='#fff8dd';ctx.strokeStyle='#29251b';ctx.lineWidth=2;ctx.strokeText(t.owner==='player'?'YOUR REALM':t.owner.startsWith('ai')?t.faction.toUpperCase():'NEUTRAL',t.x,t.y+42);ctx.fillText(t.owner==='player'?'YOUR REALM':t.owner.startsWith('ai')?t.faction.toUpperCase():'NEUTRAL',t.x,t.y+42);ctx.restore();
+ });
+ drawAttackRoute();
+ // Ornamental parchment border and compass rose.
+ ctx.save();ctx.strokeStyle='#d8b765';ctx.lineWidth=7;ctx.strokeRect(5,5,W-10,H-10);ctx.strokeStyle='#4b3a20';ctx.lineWidth=2;ctx.strokeRect(12,12,W-24,H-24);
+ ctx.fillStyle='#f0d99c';ctx.font='bold 20px Georgia';ctx.textAlign='right';ctx.fillText('N',W-32,38);ctx.beginPath();ctx.moveTo(W-39,45);ctx.lineTo(W-32,27);ctx.lineTo(W-25,45);ctx.closePath();ctx.fill();ctx.restore();
+};
+function renderCatalogs(){
+ const el=$('building-catalog');el.innerHTML='';
+ Object.entries(buildingCosts).forEach(([name,cost])=>{
+  const card=document.createElement('div');card.className='item-card';
+  const left=document.createElement('div');left.innerHTML='<b>'+name+'</b><div class="small">'+buildingDescriptions[name]+'</div><div class="small">🪙 '+cost.gold+' · 🪵 '+cost.wood+' · 🪨 '+cost.stone+'</div>';
+  const btn=document.createElement('button');btn.textContent='Build';btn.onclick=()=>construct(name);card.append(left,btn);el.append(card);
+ });
+}
+function updateSelectedInfo(){
+ const t=selectedTerritory;if(!t){$('territory-info').innerHTML='<p>Select a territory.</p>';return}
+ const own=t.owner==='player',owner=own?'Your kingdom':t.owner.startsWith('ai')?t.faction:'Unclaimed';
+ $('territory-info').innerHTML=`<div class="info-line"><b>${t.name}</b><span>${t.region}</span></div><div class="info-line"><span>Owner</span><b>${owner}</b></div><div class="info-line"><span>Terrain</span><b>${t.terrain}</b></div><div class="info-line"><span>Garrison</span><b>${t.garrison}</b></div><div class="info-line"><span>Buildings</span><b>${(t.buildings||[]).join(', ')||'None'}</b></div><div class="info-line"><span>Gold yield</span><b>${t.resources.gold}</b></div><div class="info-line"><span>Food yield</span><b>${t.resources.food}</b></div>`;
+}
+function updateUI(){
+ ['gold','food','wood','stone','army','population'].forEach(k=>$(k).textContent=Math.floor(state[k]||0).toLocaleString());
+ $('year').textContent='Year '+state.year;
+ $('map-heading').textContent=playerFaction+' — '+state.playerName;
+ $('map-subheading').textContent=territories.filter(t=>t.owner==='player').length+' territories controlled';
+ updateSelectedInfo();
+ const owned=territories.filter(t=>t.owner==='player').length;
+ const rivals=territories.filter(t=>t.owner.startsWith('ai')).length;
+ $('kingdom-info').innerHTML=`<div class="info-line"><span>Kingdom</span><b>${playerFaction}</b></div><div class="info-line"><span>Territories</span><b>${owned}</b></div><div class="info-line"><span>Rival territories</span><b>${rivals}</b></div><div class="info-line"><span>Army strength</span><b>${state.army}</b></div><div class="info-line"><span>Population</span><b>${state.population.toLocaleString()}</b></div><p class="small">${factionData[playerFaction].strength}</p><p class="small">Weakness: ${factionData[playerFaction].weakness}</p>`;
+}
+function selectTerritoryAt(x,y){
+ for(let i=territories.length-1;i>=0;i--){const t=territories[i];if(pointInPoly(x,y,territoryPolygon(t))){selectedTerritory=t;drawMap();updateSelectedInfo();return}}
+}
+function pointInPoly(x,y,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];const intersect=((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi);if(intersect)inside=!inside}return inside}
+$('map').addEventListener('click',e=>{const rect=$('map').getBoundingClientRect();const x=(e.clientX-rect.left)/rect.width*MAP_W,y=(e.clientY-rect.top)/rect.height*MAP_H;selectTerritoryAt(x,y)});
+function updateResources(){
+ let income={gold:0,food:0,wood:0,stone:0};
+ territories.filter(t=>t.owner==='player').forEach(t=>{
+  income.gold+=t.resources.gold;income.food+=t.resources.food;income.wood+=t.resources.wood;income.stone+=t.resources.stone;
+  (t.buildings||[]).forEach(b=>{if(b==='Farm')income.food+=80;if(b==='Lumber Mill')income.wood+=65;if(b==='Mine'||b==='Quarry')income.stone+=55;if(b==='Marketplace'||b==='Port')income.gold+=65});
+ });
+ return income;
+}
+function endTurn(){
+ const inc=updateResources();
+ state.gold+=inc.gold;state.food+=inc.food;state.wood+=inc.wood;state.stone+=inc.stone;
+ state.population+=Math.floor(state.population*.035);
+ state.food-=Math.floor(state.population*.08);
+ if(state.food<0){state.population=Math.max(500,state.population+state.food*2);state.food=0;log('Food shortages reduced your population.')}
+ state.year++;
+ territories.filter(t=>t.owner.startsWith('ai')).forEach(t=>{t.garrison+=Math.floor(15+Math.random()*20)});
+ aiTurn();
+ log('Year '+state.year+': your kingdom collected resources and its population grew.');
+ updateUI();drawMap();saveSilent();checkVictory();
+}
+function aiTurn(){
+ const aiFactions=rivalFactions;
+ aiFactions.forEach(faction=>{
+  const owned=territories.filter(t=>t.owner==='ai'+faction);
+  if(!owned.length)return;
+  const candidates=[];
+  owned.forEach(t=>t.neighbors.forEach(i=>{const n=territories[i];if(n&&n.owner==='neutral'&&!candidates.includes(n))candidates.push(n)}));
+  if(candidates.length&&Math.random()<(state.difficulty==='hard'?.85:state.difficulty==='easy'?.35:.6)){
+   const target=candidates[Math.floor(Math.random()*candidates.length)];
+   target.owner='ai'+faction;target.faction=faction;target.garrison+=Math.floor(30+Math.random()*60);target.banner=faction.toUpperCase();
+   log(faction+' expanded into '+target.name+'.');
   }
-  for (const [resource, amount] of Object.entries(cost)) {
-    kingdom[resource] -= amount;
+  const playerTerritories=territories.filter(t=>t.owner==='player');
+  const border=owned.filter(t=>t.neighbors.some(i=>territories[i]?.owner==='player'));
+  if(border.length&&playerTerritories.length&&Math.random()<(state.difficulty==='hard'?.22:.1)){
+   const target=playerTerritories[Math.floor(Math.random()*playerTerritories.length)];
+   const source=border.find(t=>t.neighbors.includes(target.id));
+   if(source&&source.garrison>target.garrison*1.15){target.owner='ai'+faction;target.faction=faction;target.garrison=Math.floor(source.garrison*.45);source.garrison=Math.floor(source.garrison*.55);log(faction+' captured '+target.name+' from your kingdom!')}
   }
-  return true;
+ });
 }
-
-function canAfford(kingdom, cost) {
-  return Object.entries(cost).every(([r, amount]) =>
-    (kingdom[r] || 0) >= amount
-  );
+function recruit(){
+ const cost=100;if(state.gold<cost||state.food<60){log('Not enough gold or food to recruit.');return}
+ state.gold-=cost;state.food-=60;state.army+=100;
+ if(selectedTerritory?.owner==='player')selectedTerritory.garrison+=100;
+ log('You recruited 100 soldiers.');updateUI();drawMap();saveSilent();
 }
-
-function getTileNeighbors(id) {
-  const x = id % MAP_W;
-  const y = Math.floor(id / MAP_W);
-  const result = [];
-
-  if (x > 0) result.push(id - 1);
-  if (x < MAP_W - 1) result.push(id + 1);
-  if (y > 0) result.push(id - MAP_W);
-  if (y < MAP_H - 1) result.push(id + MAP_W);
-
-  return result;
+function recruitUnit(type){
+ const costs={Infantry:{gold:80,food:45,wood:0,stone:0,army:60},Archers:{gold:110,food:55,wood:35,stone:0,army:50},Cavalry:{gold:180,food:80,wood:25,stone:20,army:40}};
+ const c=costs[type];if(!c)return;
+ if(state.gold<c.gold||state.food<c.food||state.wood<c.wood||state.stone<c.stone){log('Not enough resources for '+type+'.');return}
+ state.gold-=c.gold;state.food-=c.food;state.wood-=c.wood;state.stone-=c.stone;state.army+=c.army;
+ if(selectedTerritory?.owner==='player')selectedTerritory.garrison+=c.army;
+ log('Recruited '+type+'.');updateUI();drawMap();saveSilent();
 }
-
-function isBorderTile(tile) {
-  return getTileNeighbors(tile.id).some(id =>
-    tiles[id].owner !== tile.owner
-  );
+function construct(name){
+ const t=selectedTerritory;if(!t||t.owner!=='player'){log('Select a territory you control before building.');return}
+ const c=buildingCosts[name];if(!c)return;
+ if(state.gold<c.gold||state.wood<c.wood||state.stone<c.stone){log('Not enough resources to build '+name+'.');return}
+ if(t.buildings.includes(name)&&name!=='Farm'&&name!=='Houses'&&name!=='Walls'){log('This territory already has '+name+'.');return}
+ state.gold-=c.gold;state.wood-=c.wood;state.stone-=c.stone;t.buildings.push(name);
+ log(name+' constructed in '+t.name+'.');updateUI();drawMap();saveSilent();
 }
-
-function hasAdjacentOwnedTile(id, owner) {
-  return getTileNeighbors(id).some(n => tiles[n].owner === owner);
+function invade(){
+ const target=selectedTerritory;if(!target){log('Select a territory to attack.');return}
+ if(target.owner==='player'){log('You already control this territory.');return}
+ const adjacent=target.neighbors.some(i=>territories[i]?.owner==='player');
+ if(!adjacent){log('You can only attack territories next to your kingdom.');return}
+ if(target.owner.startsWith('ai')&&state.alliances.includes(target.faction)){log('You cannot attack an ally.');return}
+ if(state.army<100){log('Your army is too small to launch an attack.');return}
+ const defenseBonus=target.terrain==='Mountains'?1.35:target.terrain==='High Hills'?1.2:1;
+ const wallBonus=target.buildings.includes('Walls')?1.25:target.buildings.includes('Castle')?1.35:1;
+ const attackPower=state.army*(.7+Math.random()*.7);
+ const defensePower=target.garrison*defenseBonus*wallBonus*(.75+Math.random()*.5);
+ if(attackPower>defensePower){
+  const oldOwner=target.owner;const oldFaction=target.faction;
+  const losses=Math.min(state.army-50,Math.floor(target.garrison*.35));
+  state.army=Math.max(50,state.army-losses);
+  target.owner='player';target.faction=playerFaction;target.garrison=Math.max(35,Math.floor((attackPower-defensePower)*.4));target.banner='YOUR REALM';target.claimed=true;
+  if(oldOwner.startsWith('ai'))log('Victory! You captured '+target.name+' from '+oldFaction+'.');
+  else log('Victory! You claimed '+target.name+'.');
+ }else{
+  const losses=Math.min(state.army,Math.floor(state.army*.3));
+  state.army-=losses;target.garrison=Math.max(20,target.garrison-Math.floor(target.garrison*.12));
+  log('Your attack on '+target.name+' failed. Your army lost '+losses+' soldiers.');
+ }
+ updateUI();drawMap();saveSilent();checkVictory();
 }
-
-function chooseBuild(name) {
-  if (game.gameOver) return;
-
-  game.buildMode = name;
-  const def = BUILDINGS[name];
-  if (!def) return;
-
-  document.querySelectorAll(".build-btn").forEach(btn => {
-    btn.classList.toggle(
-      "active",
-      btn.textContent.includes(name)
-    );
-  });
-
-  document.getElementById("buildHint").textContent =
-    `${name}: ${def.description} Select a valid green-highlighted tile.`;
-
-  renderMap();
-  renderSelected();
+function quickTrade(){
+ if(state.wood>=100){state.wood-=100;state.gold+=140;log('Traded 100 wood for 140 gold.')}
+ else if(state.stone>=100){state.stone-=100;state.gold+=150;log('Traded 100 stone for 150 gold.')}
+ else if(state.food>=150){state.food-=150;state.gold+=120;log('Traded 150 food for 120 gold.')}
+ else{log('You do not have enough resources to trade.')}
+ updateUI();saveSilent();
 }
-
-function cancelBuild() {
-  game.buildMode = null;
-  document.querySelectorAll(".build-btn").forEach(btn =>
-    btn.classList.remove("active")
-  );
-  document.getElementById("buildHint").textContent =
-    "Choose a building, then select a highlighted territory.";
-  renderMap();
-  renderSelected();
+function diplomacy(type){
+ const target=$('diplomacy-target').value;if(!target)return;
+ if(type==='alliance'){if(!state.alliances.includes(target))state.alliances.push(target);state.wars=state.wars.filter(x=>x!==target);log('Alliance formed with '+target+'.')}
+ if(type==='trade'){if(!state.tradeAgreements.includes(target))state.tradeAgreements.push(target);log('Trade agreement signed with '+target+'.')}
+ if(type==='war'){state.wars.push(target);state.alliances=state.alliances.filter(x=>x!==target);log('War declared against '+target+'.')}
+ if(type==='peace'){state.wars=state.wars.filter(x=>x!==target);log('Peace offered to '+target+'.')}
+ $('diplomacy-info').textContent='Allies: '+(state.alliances.join(', ')||'None')+' | Trade: '+(state.tradeAgreements.join(', ')||'None')+' | At war: '+(state.wars.join(', ')||'None');
+ saveSilent();
 }
-
-function tileBuildStatus(tile, name) {
-  const def = BUILDINGS[name];
-  if (!def) return { valid: false, reason: "Unknown building." };
-
-  if (tile.owner !== "player")
-    return { valid: false, reason: "You can only build in your own territory." };
-
-  if (tile.building)
-    return { valid: false, reason: "This territory already has a building." };
-
-  if (!def.terrain.includes(tile.terrain))
-    return {
-      valid: false,
-      reason: `${name} cannot be built on ${tile.terrain}.`
-    };
-
-  if (!canAfford(player(), def.cost))
-    return { valid: false, reason: "You don't have enough resources." };
-
-  return { valid: true, reason: "Valid building location." };
+function checkVictory(){
+ const rivals=territories.filter(t=>t.owner.startsWith('ai'));
+ const owned=territories.filter(t=>t.owner==='player');
+ if(!rivals.length){showModal('Victory!','You control every rival territory. You have united the kingdoms under your banner.');return}
+ if(!owned.length){showModal('Defeat','Your kingdom has fallen. Your rivals now control the land.');return}
+ if(owned.length>=territories.length*.7){showModal('Dominance!','Your kingdom controls more than 70% of the map. You are close to ruling the entire realm.')}
 }
-
-function buildOnTile(id) {
-  const tile = tiles[id];
-  const name = game.buildMode;
-  if (!name) return;
-
-  const status = tileBuildStatus(tile, name);
-  if (!status.valid) {
-    toast(status.reason);
-    return;
-  }
-
-  const def = BUILDINGS[name];
-  if (!spendResources(player(), def.cost)) return;
-
-  tile.building = name;
-  player().prestige += 3;
-
-  addLog(`You built a ${name} in territory ${id + 1}.`, "success");
-  toast(`${name} constructed!`);
-  cancelBuild();
-  render();
+function showModal(title,message){
+ $('modal-root').innerHTML=`<div class="modal-backdrop"><div class="modal"><h2>${title}</h2><p>${message}</p><div class="modal-actions"><button onclick="this.closest('.modal-backdrop').remove()">Continue</button><button onclick="location.reload()">Return to Menu</button></div></div></div>`;
 }
-
-function selectTile(id) {
-  game.selectedTile = id;
-
-  if (game.buildMode) {
-    buildOnTile(id);
-    return;
-  }
-
-  renderMap();
-  renderSelected();
+function saveSilent(){try{localStorage.setItem('kingdomsAtWarSave',JSON.stringify({state,territories,playerFaction,rivalFactions,seed,selectedId:selectedTerritory?.id}))}catch(e){}}
+function save(){saveSilent();log('Game saved on this device.')}
+function load(){
+ try{
+  const raw=localStorage.getItem('kingdomsAtWarSave');if(!raw){alert('No saved game found on this device.');return}
+  const data=JSON.parse(raw);state=data.state;territories=data.territories;playerFaction=data.playerFaction;rivalFactions=data.rivalFactions;seed=data.seed||137;
+  selectedTerritory=territories.find(t=>t.id===data.selectedId)||territories.find(t=>t.owner==='player');
+  $('lobby').classList.add('hidden');$('game').classList.add('active');
+  renderCatalogs();$('diplomacy-target').innerHTML=rivalFactions.map(n=>`<option>${n}</option>`).join('');
+  drawMap();updateUI();log('Saved game loaded.');return true;
+ }catch(e){alert('The saved game could not be loaded.');return false}
 }
-
-function renderMap() {
-  const map = document.getElementById("map");
-  if (!map) return;
-
-  map.innerHTML = "";
-
-  tiles.forEach(tile => {
-    const owner = kingdomById(tile.owner);
-    const el = document.createElement("button");
-    el.className = `tile ${tile.terrain}`;
-
-    if (tile.id === game.selectedTile) el.classList.add("selected");
-    if (owner) {
-      el.classList.add("owner");
-      el.style.setProperty("--owner-color", owner.color);
-    }
-
-    if (game.buildMode) {
-      const status = tileBuildStatus(tile, game.buildMode);
-      el.classList.add(status.valid ? "valid" : "invalid");
-    }
-
-    const buildingIcon = tile.building
-      ? BUILDINGS[tile.building].icon
-      : "";
-
-    el.innerHTML = `
-      <span class="terrain-icon">${TERRAIN_ICONS[tile.terrain]}</span>
-      ${tile.capital ? '<span class="capital-mark">👑</span>' : ""}
-      ${buildingIcon ? `<span class="building-mark">${buildingIcon}</span>` : ""}
-      ${tile.army > 0 ? `<span class="army-mark">⚔ ${tile.army}</span>` : ""}
-      <span class="tile-number">${tile.id + 1}</span>
-    `;
-
-    el.title = `Territory ${tile.id + 1} — ${tile.terrain} — ${
-      owner ? owner.name : "Unclaimed"
-    }`;
-
-    el.onclick = () => selectTile(tile.id);
-    map.appendChild(el);
-  });
+function backToMenu(){if(confirm('Return to the main menu? Make sure your game is saved first.'))location.reload()}
+function drawTree(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#59442a';ctx.fillRect(-2,1,4,8);ctx.fillStyle='#284b32';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(-10,4);ctx.lineTo(10,4);ctx.closePath();ctx.fill();ctx.fillStyle='#416b3f';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(-8,7);ctx.lineTo(8,7);ctx.closePath();ctx.fill();ctx.restore()}
+function enterGame(){startGame()}
+function primaryMenu(){location.reload()}
+function toggleModal(id){$(id).classList.toggle('hidden')}
+function openDiplomacy(){showTab('diplomacy',document.querySelectorAll('.nav-btn')[2])}
+function openConstruction(){showTab('construction',document.querySelectorAll('.nav-btn')[1])}
+function closeModal(){const m=document.querySelector('.modal-backdrop');if(m)m.remove()}
+function setupCanvas(){
+ const canvas=$('map');canvas.addEventListener('mousemove',e=>{});
 }
-
-function renderSelected() {
-  const tile = tiles[game.selectedTile];
-  const owner = tile.owner ? kingdomById(tile.owner) : null;
-  const info = document.getElementById("selectedInfo");
-  const actions = document.getElementById("tileActions");
-
-  if (!info || !actions) return;
-
-  let buildText = tile.building
-    ? `${BUILDINGS[tile.building].icon} ${tile.building}`
-    : "No building";
-
-  info.innerHTML = `
-    <div class="selected-heading">
-      <strong>Territory ${tile.id + 1}</strong>
-      <span class="terrain-label">${tile.terrain}</span>
-    </div>
-    <div class="detail-grid">
-      <div><small>Owner</small><strong>${owner ? owner.name : "Unclaimed"}</strong></div>
-      <div><small>Terrain</small><strong>${tile.terrain}</strong></div>
-      <div><small>Building</small><strong>${buildText}</strong></div>
-      <div><small>Garrison</small><strong>${tile.army} soldiers</strong></div>
-      <div><small>Resource</small><strong>${tile.resource}</strong></div>
-      <div><small>Status</small><strong>${tile.capital ? "Capital" : isBorderTile(tile) ? "Borderland" : "Interior"}</strong></div>
-    </div>
-  `;
-
-  actions.innerHTML = "";
-
-  if (game.buildMode) {
-    const status = tileBuildStatus(tile, game.buildMode);
-    actions.innerHTML = `
-      <p class="${status.valid ? "good-text" : "bad-text"}">${status.reason}</p>
-      <button class="action-btn" onclick="cancelBuild()">Cancel building</button>
-    `;
-    return;
-  }
-
-  if (tile.owner === "player") {
-    if (tile.id !== player().capital) {
-      const reinforce = document.createElement("button");
-      reinforce.className = "action-btn";
-      reinforce.textContent = "Move 5 soldiers here";
-      reinforce.onclick = () => moveSoldiers(tile.id);
-      actions.appendChild(reinforce);
-    }
-
-    const claim = document.createElement("button");
-    claim.className = "action-btn";
-    claim.textContent = "Expand into adjacent land";
-    claim.onclick = () => claimAdjacent(tile.id);
-    actions.appendChild(claim);
-  } else if (tile.owner) {
-    const enemy = kingdomById(tile.owner);
-    const warButton = document.createElement("button");
-    warButton.className = "action-btn danger";
-    warButton.textContent = isAtWar("player", enemy.id)
-      ? `Attack ${enemy.name}`
-      : `Declare war on ${enemy.name}`;
-    warButton.onclick = () => {
-      if (!isAtWar("player", enemy.id)) declareWar("player", enemy.id);
-      else attackTerritory(tile.id);
-    };
-    actions.appendChild(warButton);
-  } else {
-    const claim = document.createElement("button");
-    claim.className = "action-btn";
-    claim.textContent = "Claim territory";
-    claim.onclick = () => claimAdjacent(tile.id);
-    actions.appendChild(claim);
-  }
-}
-
-function moveSoldiers(id) {
-  const source = tiles[player().capital];
-  const target = tiles[id];
-
-  if (source.army < 6) {
-    toast("Your capital needs at least 6 soldiers to move troops.");
-    return;
-  }
-
-  source.army -= 5;
-  target.army += 5;
-  addLog(`You moved 5 soldiers to territory ${id + 1}.`);
-  render();
-}
-
-function claimAdjacent(id) {
-  const tile = tiles[id];
-
-  if (tile.owner === "player") {
-    toast("You already own this territory.");
-    return;
-  }
-
-  if (tile.owner) {
-    toast("You must defeat the current owner before taking this land.");
-    return;
-  }
-
-  if (!hasAdjacentOwnedTile(id, "player")) {
-    toast("You must expand from a territory next to yours.");
-    return;
-  }
-
-  const cost = { gold: 30, food: 10 };
-  if (!spendResources(player(), cost)) {
-    toast("You need 30 gold and 10 food to expand.");
-    return;
-  }
-
-  tile.owner = "player";
-  tile.army = 2;
-  player().prestige += 5;
-
-  addLog(`Alderfall expanded into territory ${id + 1}.`, "success");
-  toast("New territory claimed!");
-  render();
-}
-
-function recruit() {
-  const p = player();
-  const amount = 10;
-  const cost = { gold: 35, food: 25 };
-
-  if (!spendResources(p, cost)) {
-    toast("Recruiting 10 soldiers costs 35 gold and 25 food.");
-    return;
-  }
-
-  p.soldiers += amount;
-  tiles[p.capital].army += amount;
-  addLog(`Alderfall recruited ${amount} new soldiers.`);
-  toast("10 soldiers recruited!");
-  render();
-}
-
-function updateDashboard() {
-  const p = player();
-  const owned = ownedTiles("player");
-  const buildings = owned.filter(t => t.building).length;
-
-  document.getElementById("gold").textContent = p.gold;
-  document.getElementById("food").textContent = p.food;
-  document.getElementById("wood").textContent = p.wood;
-  document.getElementById("stone").textContent = p.stone;
-  document.getElementById("soldiers").textContent = p.soldiers;
-  document.getElementById("prestige").textContent = p.prestige;
-  document.getElementById("territories").textContent = owned.length;
-  document.getElementById("buildings").textContent = buildings;
-  document.getElementById("wars").textContent =
-    game.wars.filter(w => w.a === "player" || w.b === "player").length;
-  document.getElementById("year").textContent = game.year;
-}
-
-function renderFeed() {
-  const feed = document.getElementById("feed");
-  if (!feed) return;
-
-  feed.innerHTML = game.feed.map(item => `
-    <div class="feed-item ${item.type}">
-      <small>YEAR ${item.year}</small>
-      <p>${item.message}</p>
-    </div>
-  `).join("");
-}
-
-function renderDiplomacy() {
-  const list = document.getElementById("diplomacyList");
-  if (!list) return;
-
-  list.innerHTML = KINGDOMS.filter(k => !k.isPlayer).map(k => {
-    const war = isAtWar("player", k.id);
-    const alliance = game.alliances.some(a =>
-      (a.a === "player" && a.b === k.id) ||
-      (a.b === "player" && a.a === k.id)
-    );
-
-    return `
-      <div class="diplomacy-item">
-        <span class="kingdom-dot" style="background:${k.color}"></span>
-        <div class="diplomacy-name">
-          <strong>${k.name}</strong>
-          <small>${k.specialty}</small>
-        </div>
-        <span class="diplomacy-status ${war ? "war" : alliance ? "ally" : ""}">
-          ${war ? "AT WAR" : alliance ? "ALLY" : "NEUTRAL"}
-        </span>
-      </div>
-    `;
-  }).join("");
-}
-
-function render() {
-  updateDashboard();
-  renderMap();
-  renderSelected();
-  renderDiplomacy();
-  renderFeed();
-}
-
-function showHelp() {
-  document.getElementById("modalContent").innerHTML = `
-    <h2>How to play</h2>
-    <p><strong>Grow your kingdom:</strong> Build farms, lumber mills, quarries and markets to produce resources.</p>
-    <p><strong>Expand:</strong> Claim unowned territories next to your existing land. Expansion costs gold and food.</p>
-    <p><strong>Build:</strong> Select a building first. Green tiles are valid locations; red tiles cannot be used.</p>
-    <p><strong>Recruit:</strong> Use gold and food to recruit soldiers.</p>
-    <p><strong>Diplomacy:</strong> Make alliances, trade, declare wars and defend your borders.</p>
-    <p><strong>Win:</strong> Reach 150 prestige or conquer every rival capital.</p>
-    <button class="action-btn" onclick="closeModal()">Got it</button>
-  `;
-  document.getElementById("modal").classList.add("open");
-}
-
-function closeModal() {
-  document.getElementById("modal").classList.remove("open");
-} // ============================================
-// KINGDOMS AT WAR — DIPLOMACY, WAR & AI
-// ============================================
-
-function declareWar(attackerId, defenderId) {
-  if (game.gameOver) return;
-
-  if (attackerId === defenderId) return;
-  if (!kingdomById(attackerId)?.alive || !kingdomById(defenderId)?.alive) return;
-
-  if (isAtWar(attackerId, defenderId)) {
-    toast("These kingdoms are already at war.");
-    return;
-  }
-
-  game.alliances = game.alliances.filter(a =>
-    !((a.a === attackerId && a.b === defenderId) ||
-      (a.b === attackerId && a.a === defenderId))
-  );
-
-  game.wars.push({
-    a: attackerId,
-    b: defenderId,
-    started: game.year
-  });
-
-  const a = kingdomById(attackerId);
-  const b = kingdomById(defenderId);
-
-  addLog(`⚔️ WAR DECLARED: ${a.name} has declared war on ${b.name}!`, "danger");
-  toast(`${a.name} declared war on ${b.name}!`);
-
-  render();
-}
-
-function endWar(a, b) {
-  game.wars = game.wars.filter(w =>
-    !((w.a === a && w.b === b) || (w.a === b && w.b === a))
-  );
-}
-
-function attackTerritory(tileId, attackerId = "player") {
-  if (game.gameOver) return;
-
-  const attacker = kingdomById(attackerId);
-  const tile = tiles[tileId];
-  const defender = tile.owner ? kingdomById(tile.owner) : null;
-
-  if (!attacker || !attacker.alive || !defender || !defender.alive) return;
-  if (attacker.id === defender.id) return;
-
-  if (!isAtWar(attacker.id, defender.id)) {
-    toast("You must declare war before attacking.");
-    return;
-  }
-
-  if (!hasAdjacentOwnedTile(tileId, attacker.id)) {
-    toast("You can only attack a territory next to your kingdom.");
-    return;
-  }
-
-  const available = ownedTiles(attacker.id).reduce((sum, t) => sum + t.army, 0);
-
-  if (attackerId === "player" && available < 8) {
-    toast("You need at least 8 soldiers across your territories to attack.");
-    return;
-  }
-
-  const attackingForce = Math.min(
-    attackerId === "player" ? 15 : 12 + Math.floor(Math.random() * 9),
-    Math.max(0, available - 3)
-  );
-
-  if (attackingForce < 5) {
-    toast("Not enough available soldiers to attack.");
-    return;
-  }
-
-  let remaining = attackingForce;
-  ownedTiles(attacker.id).forEach(t => {
-    const take = Math.min(t.army, remaining);
-    t.army -= take;
-    remaining -= take;
-  });
-
-  const defenderFort = tile.building === "Fort" ? 8 : 0;
-  const defenderCapital = tile.capital ? 10 : 0;
-  const defense = tile.army + defenderFort + defenderCapital +
-    Math.floor(Math.random() * 5);
-
-  const attackPower = attackingForce + Math.floor(Math.random() * 8);
-  const won = attackPower > defense;
-
-  let report;
-
-  if (won) {
-    const survivors = Math.max(2, Math.floor(attackingForce * 0.55));
-    const previousOwner = defender.id;
-
-    tile.owner = attacker.id;
-    tile.army = survivors;
-    attacker.prestige += tile.capital ? 30 : 12;
-
-    if (tile.capital) {
-      defender.alive = false;
-      endWar(attacker.id, defender.id);
-
-      ownedTiles(defender.id).forEach(t => {
-        t.owner = attacker.id;
-        t.army = Math.max(1, Math.floor(t.army / 2));
-      });
-
-      addLog(
-        `🏰 CAPITAL CAPTURED! ${attacker.name} conquered ${defender.name}'s capital and took control of its remaining lands!`,
-        "success"
-      );
-    } else {
-      addLog(
-        `⚔️ BATTLE VICTORY: ${attacker.name} defeated ${defender.name} at territory ${tileId + 1}. Attacking force: ${attackingForce}. Defending force: ${defense}.`,
-        "success"
-      );
-    }
-
-    report = `${attacker.name} won at territory ${tileId + 1}. ${attackingForce} attackers faced ${defense} defenders. ${survivors} soldiers remain.`;
-  } else {
-    const losses = Math.min(tile.army, Math.ceil(defense * 0.35));
-    tile.army = Math.max(0, tile.army - losses);
-    report = `${attacker.name} was repelled by ${defender.name} at territory ${tileId + 1}. Attack force: ${attackingForce}. Defense strength: ${defense}.`;
-
-    addLog(`🛡️ BATTLE DEFEAT: ${report}`, "danger");
-  }
-
-  game.lastBattle = report;
-
-  if (attackerId === "player") {
-    toast(won ? "Victory! Territory captured." : "Your attack was repelled.");
-  }
-
-  render();
-  checkVictory();
-}
-
-function showDiplomacy() {
-  const content = document.getElementById("modalContent");
-
-  content.innerHTML = `
-    <h2>Diplomacy & Kingdom Relations</h2>
-    <p>Manage your relationships with the other kingdoms.</p>
-    <div class="diplomacy-options">
-      ${KINGDOMS.filter(k => !k.isPlayer && k.alive).map(k => {
-        const war = isAtWar("player", k.id);
-        const ally = game.alliances.some(a =>
-          (a.a === "player" && a.b === k.id) ||
-          (a.b === "player" && a.a === k.id)
-        );
-
-        return `
-          <div class="diplomacy-card">
-            <h3 style="color:${k.color}">${k.name}</h3>
-            <p>Specialty: ${k.specialty}</p>
-            <p>Military: ${k.soldiers} soldiers</p>
-            <p>Status: ${war ? "At War" : ally ? "Allied" : "Neutral"}</p>
-            ${
-              war
-                ? `<button onclick="makePeace('player','${k.id}')">Offer Peace</button>`
-                : ally
-                  ? `<button onclick="cancelAlliance('${k.id}')">End Alliance</button>`
-                  : `<button onclick="makeAlliance('${k.id}')">Propose Alliance</button>`
-            }
-            <button onclick="tradeWith('${k.id}')">Trade Resources</button>
-            ${
-              !war
-                ? `<button class="danger" onclick="declareWar('player','${k.id}');closeModal()">Declare War</button>`
-                : ""
-            }
-          </div>
-        `;
-      }).join("")}
-    </div>
-    <button class="action-btn" onclick="closeModal()">Close</button>
-  `;
-
-  document.getElementById("modal").classList.add("open");
-}
-
-function makeAlliance(enemyId) {
-  if (isAtWar("player", enemyId)) {
-    toast("You cannot form an alliance during a war.");
-    return;
-  }
-
-  if (game.alliances.some(a =>
-    (a.a === "player" && a.b === enemyId) ||
-    (a.b === "player" && a.a === enemyId)
-  )) {
-    toast("You are already allied.");
-    return;
-  }
-
-  const cost = { gold: 35 };
-  if (!spendResources(player(), cost)) {
-    toast("You need 35 gold to propose an alliance.");
-    return;
-  }
-
-  const enemy = kingdomById(enemyId);
-  const accepted = Math.random() < 0.72;
-
-  if (accepted) {
-    game.alliances.push({ a: "player", b: enemyId });
-    addLog(`🤝 ${enemy.name} accepted your alliance proposal!`, "success");
-    toast(`${enemy.name} is now your ally.`);
-  } else {
-    addLog(`${enemy.name} rejected your alliance proposal.`);
-    toast(`${enemy.name} rejected the offer.`);
-  }
-
-  closeModal();
-  render();
-}
-
-function cancelAlliance(enemyId) {
-  game.alliances = game.alliances.filter(a =>
-    !((a.a === "player" && a.b === enemyId) ||
-      (a.b === "player" && a.a === enemyId))
-  );
-
-  addLog(`Alderfall ended its alliance with ${kingdomById(enemyId).name}.`);
-  toast("Alliance ended.");
-  closeModal();
-  render();
-}
-
-function makePeace(a, b) {
-  endWar(a, b);
-  addLog(`🕊️ PEACE: ${kingdomById(a).name} and ${kingdomById(b).name} have ended their war.`, "success");
-  toast("Peace agreement reached.");
-  closeModal();
-  render();
-}
-
-function tradeWith(enemyId) {
-  const enemy = kingdomById(enemyId);
-  const p = player();
-
-  if (!enemy || !enemy.alive) return;
-
-  if (isAtWar("player", enemyId)) {
-    toast("You cannot trade with a kingdom you are fighting.");
-    return;
-  }
-
-  if (p.gold < 20) {
-    toast("You need 20 gold to make a trade.");
-    return;
-  }
-
-  p.gold -= 20;
-  p.food += 25;
-  enemy.food = Math.max(0, enemy.food - 25);
-
-  addLog(`Trade completed: Alderfall paid 20 gold to ${enemy.name} and received 25 food.`);
-  toast("Trade completed!");
-  closeModal();
-  render();
-}
-
-// ============================================
-// KINGDOM ECONOMIES
-// ============================================
-
-function calculateProduction(kingdom) {
-  const land = ownedTiles(kingdom.id);
-
-  let income = {
-    gold: 8,
-    food: 8,
-    wood: 5,
-    stone: 4
-  };
-
-  land.forEach(tile => {
-    if (tile.building === "Farm") income.food += 15;
-    if (tile.building === "Lumber Mill") income.wood += 12;
-    if (tile.building === "Quarry") income.stone += 10;
-    if (tile.building === "Market") income.gold += 14;
-    if (tile.building === "Barracks") income.gold -= 2;
-    if (tile.building === "Fort") income.gold -= 2;
-  });
-
-  if (kingdom.specialty === "Economy") income.gold += 8;
-  if (kingdom.specialty === "Resources") {
-    income.wood += 5;
-    income.stone += 5;
-  }
-  if (kingdom.specialty === "Agriculture") income.food += 10;
-  if (kingdom.specialty === "Military") income.gold += 3;
-
-  return income;
-}
-
-function collectIncome(kingdom) {
-  const income = calculateProduction(kingdom);
-
-  kingdom.gold += income.gold;
-  kingdom.food += income.food;
-  kingdom.wood += income.wood;
-  kingdom.stone += income.stone;
-
-  const upkeep = Math.ceil(kingdom.soldiers * 0.35);
-  kingdom.gold -= upkeep;
-
-  if (kingdom.food < Math.ceil(kingdom.soldiers * 0.25)) {
-    kingdom.soldiers = Math.max(5, kingdom.soldiers - 3);
-    addLog(`${kingdom.name} is struggling with food shortages.`);
-  }
-
-  kingdom.food = Math.max(0, kingdom.food);
-
-  return { ...income, upkeep };
-}
-
-// ============================================
-// AI KINGDOM BEHAVIOR
-// ============================================
-
-function aiBuild(kingdom) {
-  const land = ownedTiles(kingdom.id);
-  if (land.length === 0) return;
-
-  const options = [];
-
-  land.forEach(tile => {
-    if (tile.building) return;
-
-    for (const [name, def] of Object.entries(BUILDINGS)) {
-      if (!def.terrain.includes(tile.terrain)) continue;
-      if (!canAfford(kingdom, def.cost)) continue;
-
-      let priority = 1;
-      if (name === "Farm" && kingdom.food < 100) priority += 5;
-      if (name === "Lumber Mill" && kingdom.wood < 60) priority += 4;
-      if (name === "Quarry" && kingdom.stone < 50) priority += 3;
-      if (name === "Market") priority += 2;
-      if (name === "Barracks" && kingdom.soldiers < 30) priority += 3;
-      if (name === "Fort" && isBorderTile(tile)) priority += 2;
-
-      options.push({ tile, name, priority });
-    }
-  });
-
-  options.sort((a, b) => b.priority - a.priority);
-
-  if (options.length && Math.random() < 0.78) {
-    const choice = options[0];
-    spendResources(kingdom, BUILDINGS[choice.name].cost);
-    choice.tile.building = choice.name;
-    kingdom.prestige += 2;
-
-    addLog(`${kingdom.name} constructed a ${choice.name}.`);
-  }
-}
-
-function aiExpand(kingdom) {
-  const border = ownedTiles(kingdom.id)
-    .flatMap(t => getTileNeighbors(t.id))
-    .filter(id => tiles[id].owner === null);
-
-  const unique = [...new Set(border)];
-
-  if (!unique.length || !canAfford(kingdom, { gold: 30, food: 10 })) return;
-
-  const target = unique[Math.floor(Math.random() * unique.length)];
-
-  if (spendResources(kingdom, { gold: 30, food: 10 })) {
-    tiles[target].owner = kingdom.id;
-    tiles[target].army = 2;
-    kingdom.prestige += 4;
-    addLog(`${kingdom.name} expanded into territory ${target + 1}.`);
-  }
-}
-
-function aiRecruit(kingdom) {
-  if (kingdom.gold >= 40 && kingdom.food >= 30 && kingdom.soldiers < 65) {
-    if (spendResources(kingdom, { gold: 35, food: 25 })) {
-      kingdom.soldiers += 8;
-      tiles[kingdom.capital].army += 8;
-      addLog(`${kingdom.name} recruited 8 soldiers.`);
-    }
-  }
-}
-
-function aiDeclareWars() {
-  activeKingdoms().filter(k => !k.isPlayer).forEach(kingdom => {
-    const candidates = activeKingdoms().filter(other =>
-      other.id !== kingdom.id &&
-      !isAtWar(kingdom.id, other.id) &&
-      !game.alliances.some(a =>
-        (a.a === kingdom.id && a.b === other.id) ||
-        (a.b === kingdom.id && a.a === other.id)
-      ) &&
-      ownedTiles(kingdom.id).some(t =>
-        getTileNeighbors(t.id).some(n => tiles[n].owner === other.id)
-      )
-    );
-
-    if (!candidates.length) return;
-
-    const target = candidates.find(k => k.isPlayer) ||
-      candidates[Math.floor(Math.random() * candidates.length)];
-
-    const chance = target.isPlayer ? 0.14 : 0.12;
-
-    if (Math.random() < chance) {
-      declareWar(kingdom.id, target.id);
-    }
-  });
-}
-
-function aiAttack(kingdom) {
-  const enemies = game.wars
-    .filter(w => w.a === kingdom.id || w.b === kingdom.id)
-    .map(w => w.a === kingdom.id ? w.b : w.a)
-    .filter(id => kingdomById(id)?.alive);
-
-  if (!enemies.length) return;
-
-  const possibleTargets = ownedTiles(kingdom.id)
-    .flatMap(t => getTileNeighbors(t.id))
-    .filter(id => {
-      const tile = tiles[id];
-      return enemies.includes(tile.owner);
-    });
-
-  const unique = [...new Set(possibleTargets)];
-  if (!unique.length) return;
-
-  if (kingdom.soldiers < 15) return;
-  if (Math.random() > 0.42) return;
-
-  const target = unique.sort((a, b) => tiles[a].army - tiles[b].army)[0];
-
-  attackTerritory(target, kingdom.id);
-}
-
-function aiTurn(kingdom) {
-  if (!kingdom.alive) return;
-
-  aiBuild(kingdom);
-  if (Math.random() < 0.6) aiExpand(kingdom);
-  aiRecruit(kingdom);
-  aiAttack(kingdom);
-}
-
-// ============================================
-// YEARLY TURN
-// ============================================
-
-function nextTurn() {
-  if (game.gameOver) {
-    toast("The game is over. Start a new game to play again.");
-    return;
-  }
-
-  game.year++;
-
-  addLog(`━━━━━━━━ YEAR ${game.year} BEGINS ━━━━━━━━`, "year");
-
-  activeKingdoms().forEach(k => {
-    const income = collectIncome(k);
-
-    if (k.isPlayer) {
-      addLog(
-        `Alderfall's yearly production: +${income.gold} gold, +${income.food} food, +${income.wood} wood, +${income.stone} stone. Military upkeep: ${income.upkeep} gold.`
-      );
-    }
-  });
-
-  activeKingdoms().filter(k => !k.isPlayer).forEach(aiTurn);
-
-  aiDeclareWars();
-
-  activeKingdoms().filter(k => !k.isPlayer).forEach(aiAttack);
-
-  render();
-  checkVictory();
-  saveGame();
-}
-
-// ============================================
-// VICTORY & DEFEAT
-// ============================================
-
-function checkVictory() {
-  if (game.gameOver) return;
-
-  const p = player();
-  const rivals = activeKingdoms().filter(k => !k.isPlayer);
-
-  if (p.prestige >= 150 || rivals.length === 0) {
-    finishGame("player");
-    return;
-  }
-
-  if (!p.alive) {
-    const victor = activeKingdoms()
-      .filter(k => !k.isPlayer)
-      .sort((a, b) => b.prestige - a.prestige)[0];
-
-    finishGame(victor?.id || null);
-    return;
-  }
-
-  const winner = rivals.find(k => k.prestige >= 150);
-  if (winner) finishGame(winner.id);
-}
-
-function finishGame(winnerId) {
-  game.gameOver = true;
-  game.winner = winnerId;
-
-  const winner = kingdomById(winnerId);
-
-  if (winnerId === "player") {
-    addLog("🏆 VICTORY! Alderfall has become the dominant kingdom!", "success");
-  } else {
-    addLog(`👑 DEFEAT! ${winner ? winner.name : "An enemy kingdom"} has won the war.`, "danger");
-  }
-
-  document.getElementById("modalContent").innerHTML = `
-    <h2>${winnerId === "player" ? "🏆 Victory!" : "Game Over"}</h2>
-    <h3>${winner ? winner.name : "No kingdom"} has won Kingdoms at War.</h3>
-    <p>The game lasted ${game.year} years.</p>
-    <p>Your final prestige: ${player().prestige}</p>
-    <button class="action-btn" onclick="location.reload()">Start a new game</button>
-  `;
-
-  document.getElementById("modal").classList.add("open");
-  render();
-}
-
-// ============================================
-// SAVE & LOAD
-// ============================================
-
-function saveGame() {
-  try {
-    const data = {
-      kingdoms: KINGDOMS,
-      tiles,
-      game
-    };
-
-    localStorage.setItem("kingdomsAtWarSave", JSON.stringify(data));
-  } catch (e) {
-    console.warn("Could not save game.", e);
-  }
-}
-
-function loadGame() {
-  try {
-    const raw = localStorage.getItem("kingdomsAtWarSave");
-    if (!raw) return false;
-
-    const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.tiles) ||
-        !Array.isArray(data.kingdoms) || !data.game) return false;
-
-    data.kingdoms.forEach(saved => {
-      const existing = kingdomById(saved.id);
-      if (existing) Object.assign(existing, saved);
-    });
-
-    data.tiles.forEach((saved, i) => {
-      if (tiles[i]) Object.assign(tiles[i], saved);
-    });
-
-    Object.assign(game, data.game);
-    return true;
-  } catch (e) {
-    console.warn("Could not load saved game.", e);
-    return false;
-  }
-}
-
-// ============================================
-// START GAME
-// ============================================
-
-function startGame() {
-  const loaded = loadGame();
-
-  if (loaded) {
-    addLog("Saved kingdom restored.");
-  } else {
-    addLog("Welcome to Kingdoms at War! Your kingdom, Alderfall, awaits.", "success");
-    addLog("Build your economy, expand your borders and prepare your armies.");
-    addLog("Your rivals are developing their kingdoms too. Watch the diplomacy and war reports.");
-  }
-
-  render();
-  checkVictory();
-}
-
-startGame();
-
-// Save after important actions
-window.addEventListener("beforeunload", saveGame);
+setupCanvas();
+</script>
+</body>
+</html>
