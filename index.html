@@ -589,16 +589,16 @@
             let botCount = parseInt(document.getElementById('bot-count-select').value);
             
             territories = [
-                { id: 0, name: gameState.realm, type: "Capital", owner: "player", x: 250, y: 240, garrison: gameState.army, banner: "YOURS" }
+                { id: 0, name: gameState.realm, type: "Capital", owner: "player", x: 220, y: 260, garrison: gameState.army, banner: "YOURS" }
             ];
 
             let botTemplates = [
-                { name: "Ironhold Bastion", type: "Keep", x: 440, y: 130, garrison: 450, banner: "ENEMY" },
-                { name: "Eldoria Farmlands", type: "Valley", x: 600, y: 220, garrison: 380, banner: "ENEMY" },
-                { name: "Oakdale Timberlands", type: "Forest", x: 720, y: 320, garrison: 410, banner: "ENEMY" },
-                { name: "Havenport Harbor", type: "Port", x: 480, y: 350, garrison: 520, banner: "ENEMY" },
-                { name: "Wilderness Outpost", type: "Frontier", x: 800, y: 180, garrison: 650, banner: "ENEMY" },
-                { name: "Stormgarde Peaks", type: "Mountain", x: 820, y: 360, garrison: 590, banner: "ENEMY" }
+                { name: "Ironhold Bastion", type: "Keep", x: 450, y: 130, garrison: 450, banner: "ENEMY" },
+                { name: "Eldoria Farmlands", type: "Valley", x: 620, y: 230, garrison: 380, banner: "ENEMY" },
+                { name: "Oakdale Timberlands", type: "Forest", x: 740, y: 310, garrison: 410, banner: "ENEMY" },
+                { name: "Havenport Harbor", type: "Port", x: 490, y: 360, garrison: 520, banner: "ENEMY" },
+                { name: "Wilderness Outpost", type: "Frontier", x: 810, y: 170, garrison: 650, banner: "ENEMY" },
+                { name: "Stormgarde Peaks", type: "Mountain", x: 830, y: 370, garrison: 590, banner: "ENEMY" }
             ];
 
             for (let i = 0; i < Math.min(botCount, botTemplates.length); i++) {
@@ -748,98 +748,123 @@
             document.getElementById('quick-target-desc').innerHTML = `Target: ${selectedTerritory.name} (Def: ${selectedTerritory.garrison})`;
         }
 
-        // PROCEDURAL NATURAL TERRAIN RENDERER (ORGANIC MOUNTAINS & FORESTS WITH NO TRIANGLES)
+        // FULL PROCEDURAL TABLETOP CARTOGRAPHY RENDERER
         function drawMap() {
             const canvas = document.getElementById('worldCanvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
 
-            // 1. Aged Parchment Radial Base
-            let bgGrad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 50, canvas.width/2, canvas.height/2, 600);
-            bgGrad.addColorStop(0, '#f9f1d9');
-            bgGrad.addColorStop(0.6, '#edd9b0');
-            bgGrad.addColorStop(1, '#d5bc88');
+            // 1. Aged Parchment Radial Base with Rich Multi-stop Texture
+            let bgGrad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 60, canvas.width/2, canvas.height/2, 650);
+            bgGrad.addColorStop(0, '#fbf3de');
+            bgGrad.addColorStop(0.5, '#f0e3c2');
+            bgGrad.addColorStop(1, '#d8bc8a');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 2. Vignette Edges
-            let vignette = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 200, canvas.width/2, canvas.height/2, 550);
+            // 2. Heavy Aged Vignette Shading around Edges
+            let vignette = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 220, canvas.width/2, canvas.height/2, 580);
             vignette.addColorStop(0, 'rgba(0,0,0,0)');
-            vignette.addColorStop(1, 'rgba(60, 40, 20, 0.35)');
+            vignette.addColorStop(0.8, 'rgba(70, 45, 20, 0.2)');
+            vignette.addColorStop(1, 'rgba(50, 30, 10, 0.45)');
             ctx.fillStyle = vignette;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 3. Faint Cartography Grid
-            ctx.strokeStyle = 'rgba(140, 110, 70, 0.15)';
+            // 3. Faint Cartography Grid & Contour Lines
+            ctx.strokeStyle = 'rgba(140, 110, 70, 0.18)';
             ctx.lineWidth = 1;
-            for(let x = 0; x < canvas.width; x += 60) {
+            for(let x = 0; x < canvas.width; x += 55) {
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
             }
-            for(let y = 0; y < canvas.height; y += 60) {
+            for(let y = 0; y < canvas.height; y += 55) {
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // 4. ORGANIC HAND-DRAWN MOUNTAIN RANGES (Using Smooth Bézier Curves & Shading)
-            ctx.fillStyle = '#786b5b';
-            ctx.strokeStyle = '#322920';
+            // 4. Winding Procedural River System
+            ctx.strokeStyle = '#82a3b8';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(120, 40);
+            ctx.bezierCurveTo(180, 140, 220, 180, 280, 220);
+            ctx.bezierCurveTo(340, 260, 410, 310, 490, 420);
+            ctx.stroke();
+
             ctx.lineWidth = 2;
-
-            // Mountain Peak 1
             ctx.beginPath();
-            ctx.moveTo(760, 140);
-            ctx.bezierCurveTo(780, 90, 810, 60, 830, 45);
-            ctx.bezierCurveTo(850, 70, 880, 100, 910, 140);
-            ctx.closePath();
-            ctx.fill();
+            ctx.moveTo(410, 310);
+            ctx.bezierCurveTo(520, 280, 600, 240, 680, 180);
             ctx.stroke();
 
-            // Mountain Ridge Shadow / Snow Cap
-            ctx.fillStyle = '#bfae96';
-            ctx.beginPath();
-            ctx.moveTo(830, 45);
-            ctx.bezierCurveTo(840, 65, 855, 95, 875, 115);
-            ctx.bezierCurveTo(850, 100, 840, 80, 830, 45);
-            ctx.closePath();
-            ctx.fill();
+            // 5. EXTENSIVE ORGANIC MOUNTAIN RANGES (Top Right & Bottom Right)
+            function drawMountain(mx, my, scale = 1) {
+                ctx.save();
+                ctx.translate(mx, my);
+                ctx.scale(scale, scale);
 
-            // Mountain Peak 2 (Adjacent)
-            ctx.fillStyle = '#675c4e';
-            ctx.beginPath();
-            ctx.moveTo(830, 145);
-            ctx.bezierCurveTo(860, 95, 890, 75, 915, 60);
-            ctx.bezierCurveTo(935, 85, 955, 115, 980, 145);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+                // Rocky Body
+                ctx.fillStyle = '#786b5b';
+                ctx.strokeStyle = '#2c251d';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 70);
+                ctx.bezierCurveTo(-15, 30, -35, 10, -50, 0);
+                ctx.bezierCurveTo(-20, 20, 20, 20, 50, 0);
+                ctx.bezierCurveTo(35, 10, 15, 30, 0, 70);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
 
-            // 5. ORGANIC LUSH PINE FORESTS (Cluster of soft-curved pine trees)
+                // Ridge Shadow / Highlight
+                ctx.fillStyle = '#bfae96';
+                ctx.beginPath();
+                ctx.moveTo(-50, 0);
+                ctx.bezierCurveTo(-35, 15, -15, 35, 0, 70);
+                ctx.bezierCurveTo(-10, 45, -25, 25, -50, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // Draw Mountain Chain
+            drawMountain(780, 120, 1.2);
+            drawMountain(840, 95, 1.4);
+            drawMountain(910, 130, 1.1);
+            drawMountain(870, 170, 1.3);
+            drawMountain(740, 160, 0.9);
+
+            // 6. LUSH PROCEDURAL PINE FORESTS (Scattered across the map)
             function drawPineTree(px, py) {
                 ctx.fillStyle = '#3a5a31';
                 ctx.strokeStyle = '#182613';
                 ctx.lineWidth = 1.5;
-                // Tree canopy layers
+
                 ctx.beginPath();
-                ctx.moveTo(px, py - 35);
-                ctx.bezierCurveTo(px - 15, py - 15, px - 20, py - 5, px - 12, py);
-                ctx.bezierCurveTo(px - 6, py + 5, px + 6, py + 5, px + 12, py);
-                ctx.bezierCurveTo(px + 20, py - 5, px + 15, py - 15, px, py - 35);
+                ctx.moveTo(px, py - 32);
+                ctx.bezierCurveTo(px - 14, py - 14, px - 18, py - 4, px - 10, py);
+                ctx.bezierCurveTo(px - 5, py + 4, px + 5, py + 4, px + 10, py);
+                ctx.bezierCurveTo(px + 18, py - 4, px + 14, py - 14, px, py - 32);
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
 
                 // Trunk
                 ctx.fillStyle = '#4a3319';
-                ctx.fillRect(px - 2.5, py, 5, 8);
+                ctx.fillRect(px - 2, py, 4, 7);
             }
 
-            // Render natural cluster of trees
-            let forestCoords = [
-                [530, 120], [550, 110], [570, 125], [590, 115], [610, 130],
-                [545, 140], [565, 135], [585, 145], [605, 140], [625, 135]
+            // Scatter forest clusters across multiple regions
+            let forestCluster1 = [
+                [520, 140], [540, 130], [560, 145], [580, 135], [600, 150],
+                [530, 160], [550, 155], [570, 165], [590, 160], [610, 150]
             ];
-            forestCoords.forEach(c => drawPineTree(c[0], c[1]));
+            let forestCluster2 = [
+                [320, 320], [340, 310], [360, 325], [380, 315], [350, 335]
+            ];
+            forestCluster1.concat(forestCluster2).forEach(c => drawPineTree(c[0], c[1]));
 
-            // 6. Double Gold Cartography Border Frame
+            // 7. Double Gold Cartography Border Frame
             ctx.strokeStyle = '#8b6508';
             ctx.lineWidth = 3;
             ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
@@ -847,7 +872,7 @@
             ctx.lineWidth = 1;
             ctx.strokeRect(17, 17, canvas.width - 34, canvas.height - 34);
 
-            // 7. Winding Gold-Dashed Trade Roads
+            // 8. Winding Gold-Dashed Trade Roads
             ctx.strokeStyle = '#b8860b';
             ctx.lineWidth = 2.5;
             ctx.setLineDash([8, 6]);
@@ -861,7 +886,7 @@
             }
             ctx.setLineDash([]);
 
-            // 8. Territory Cards with Glowing Gold ("YOURS") & Glowing Red ("ENEMY") Auras
+            // 9. Interactive Territory Cards with Glowing Gold ("YOURS") & Glowing Red ("ENEMY") Auras
             territories.forEach(t => {
                 let isSelected = selectedTerritory && selectedTerritory.id === t.id;
                 let cardWidth = 120;
